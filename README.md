@@ -19,6 +19,20 @@ docker compose up --build --detach --wait
 
 Abre [el sitio local](http://127.0.0.1:8080). Compose levanta PostgreSQL, aplica las migraciones y comprueba que la API pueda consultar la base antes de iniciar la web. `docker compose down` detiene los servicios y conserva el volumen de datos. `WEB_PORT` y `DB_PORT` permiten cambiar los puertos locales.
 
+Si el puerto `5432` ya está ocupado, asigna otro puerto para PostgreSQL:
+
+```sh
+DB_PORT=55433 docker compose up --build --detach --wait
+```
+
+La web seguirá disponible en `http://127.0.0.1:8080`. Si también está ocupado el puerto `8080`, puedes cambiar ambos; en este ejemplo abre `http://127.0.0.1:8081`:
+
+```sh
+DB_PORT=55433 WEB_PORT=8081 docker compose up --build --detach --wait
+```
+
+Usa los mismos valores de `DB_PORT` y `WEB_PORT` al ejecutar `docker compose down`, o guárdalos en el archivo `.env` de la raíz para no repetirlos.
+
 ## Desarrollo con recarga automática
 
 Usa Node.js 22.12 o posterior, npm y Docker para PostgreSQL. Copia `.env.example` a `.env`. Si cambias las credenciales o el puerto de PostgreSQL, actualiza también `DATABASE_URL`.
@@ -73,3 +87,11 @@ La compilación web queda en `apps/web/dist`. El Dockerfile produce dos imágene
 La configuración de Nginx incluida se dirige a `api:3000` en la red de Compose y pasa una sola dirección de cliente a Express. Si usas otro ingreso, adapta el proxy y `TRUST_PROXY_HOPS` a la topología real. Con varias réplicas, aplica el límite compartido en el ingreso si necesitas mantener el mismo máximo por IP.
 
 La copia recuperada queda en el primer commit como referencia. Los compilados se regeneran durante la construcción y están excluidos del árbol de trabajo versionado.
+
+## Privacidad antes de publicar
+
+Los archivos `.env`, claves privadas, bases de datos locales, copias y registros están excluidos por `.gitignore`. `.env.example` contiene únicamente valores de ejemplo para desarrollo local; nunca guardes credenciales reales en él ni en el código del navegador. Usa un gestor de secretos para producción.
+
+Antes de hacer push, revisa `git status` y los cambios preparados con `git diff --cached`. Git sigue incluyendo archivos que ya estaban versionados aunque después se añadan a `.gitignore`, y un secreto eliminado del último commit puede seguir en el historial. Si alguna credencial real se subió o quedó en un commit, revócala o rótala y revisa el historial antes de publicarlo.
+
+El acceso de colaboradores se administra en GitHub, en la configuración de acceso del repositorio. Un repositorio privado limita quién puede verlo; verifica también las invitaciones pendientes y los permisos de equipos u organizaciones. La autoría de los commits no controla el acceso.

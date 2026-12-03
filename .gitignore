@@ -2,9 +2,34 @@ node_modules/
 dist/
 coverage/
 *.tsbuildinfo
+
+# Configuración y credenciales locales
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+*.jks
+credentials.json
+service-account*.json
+
+# Datos locales, copias y registros
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.bak
+*.log
+npm-debug.log*
+data/
+backups/
+
+# Configuración privada de herramientas
 .agents/
 .aws/
 .codex/
+.vscode/
+.idea/
