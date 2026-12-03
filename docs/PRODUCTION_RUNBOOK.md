@@ -2,7 +2,16 @@
 
 ## Estado de la versión
 
-**Estado de `v1.0.0`.** Pendiente de promoción y verificación en vivo. Registra aquí el SHA de `main`, el PR, la etiqueta, la fecha de lanzamiento, las URLs verificadas y los identificadores de despliegue al completar el procedimiento. GitHub registró un despliegue automático de `main` hacia la aplicación Fly.io `page-eeev-g`. Verifica el origen realmente asignado y controla ese disparador antes del merge. Confirma las tarifas del plan, región, almacenamiento y tráfico antes de crear recursos.
+**Estado LIVE · `v1.0.0` · 3 de diciembre de 2026.** Se desplegó el commit `42acfe701c43abfddb7ba06cf3d78779a35e3c96` del [PR #2](https://github.com/aethelynsoftware-glitch/Page/pull/2).
+
+| Servicio | URL o identificador comprobado |
+| --- | --- |
+| Frontend | [aethelyn-software.vercel.app](https://aethelyn-software.vercel.app/) · `dpl_EYkDokLytFEGMzgwSBXVZDG8GzE1` |
+| API Fly.io | [page-eeev-g.fly.dev](https://page-eeev-g.fly.dev/api/health) · imagen `deployment-01M8YGP7XRZCYAJMNABEVZMRRC` |
+| Readiness | [Directa en Fly.io](https://page-eeev-g.fly.dev/api/ready) · [A través de Vercel](https://aethelyn-software.vercel.app/api/ready) |
+| GitHub Actions | [CI en main](https://github.com/aethelynsoftware-glitch/Page/actions/runs/47167520755) · [Despliegue de API](https://github.com/aethelynsoftware-glitch/Page/actions/runs/47167701855) |
+
+Se verificaron liveness y readiness con HTTP 200, los cuatro casos del portafolio, el origen CORS exacto, las rutas en escritorio y móvil y los enlaces de WhatsApp. El formulario devolvió HTTP 201 por Vercel y el UUID coincidió con una sola fila de Neon marcada como prueba sintética. Queda pendiente documentar la política de retención y restauración de Neon para la operación continua.
 
 ## Arquitectura
 
@@ -42,9 +51,9 @@ El rewrite mantiene las peticiones del navegador en el mismo origen. Verifica ta
 1. Verifica el repositorio y los proveedores. Confirma los disparadores de Vercel, Fly.io y GitHub antes de subir una rama, abrir un PR, fusionar o etiquetar. Desactiva las promociones automáticas de producción mientras se valida el flujo. Protege `main` con PR, checks requeridos, resolución de conversaciones y bloqueo de force-push y borrado. Asegura una vía de revisión viable para los mantenedores.
 2. En CI, exige instalación reproducible, lint, tipos, tests, build, auditorías de dependencias y secretos, Compose e integración con PostgreSQL efímero. Revisa el resultado del commit candidato y el diff de infraestructura. Usa un entorno `production` de GitHub protegido si se automatiza la promoción. Entrega credenciales únicamente a ejecuciones aprobadas.
 3. Comprueba el proyecto, la rama y el rol de Neon. Verifica el período de restauración, genera un backup cuando corresponda y ensaya una restauración separada. Comprueba destino, backup, compatibilidad con la versión anterior y SHA antes de ejecutar la migración.
-4. Desde la raíz del repo, guarda `DATABASE_URL` en Fly.io mediante `fly secrets import --stage` con la entrada del gestor seguro. Usa `fly deploy --config fly.toml` con el SHA autorizado. Antes de actualizar las máquinas, Fly.io ejecuta `node apps/api/dist/db/migrate.js`. Verifica el código de salida, `schema_migrations` y los cuatro ejemplos del portafolio. La migración SQL carga los ejemplos de forma idempotente y revierte la transacción si falla.
-5. Confirma que Fly.io construye el target final `api` y usa HTTPS, puerto interno 8080 y `GET /api/health` como comprobación de vida. Comprueba también `GET /api/ready` y `GET /api/case-studies` tras el arranque. El escalado automático permite detener todas las máquinas inactivas, por lo que la primera petición puede necesitar esperar al arranque.
-6. En Vercel, vincula el proyecto con la raíz del monorepo, Node.js 22, npm y la salida `apps/web/dist`. Configura `FLY_API_ORIGIN` con el origen HTTPS aprobado. Exporta el mismo valor para el CLI local antes de ejecutar `vercel build` o `vercel deploy`, porque el CLI compila `vercel.ts` antes de leer la configuración remota. Guarda el dominio productivo exacto de Vercel en el secreto `CORS_ORIGIN` de Fly.io. Valida el frontend de verificación, la versión productiva y las cabeceras CORS antes de cerrar el lanzamiento.
+4. Configura `DATABASE_URL` en el gestor de secretos de Fly.io. Tras un push a `main`, GitHub Actions despliega el SHA exacto que superó CI mediante `flyctl deploy --local-only -a page-eeev-g`, con `FLY_API_TOKEN` de GitHub Actions. Antes de actualizar las máquinas, Fly.io ejecuta `node apps/api/dist/db/migrate.js`. Verifica el código de salida, `schema_migrations` y los cuatro ejemplos del portafolio. La migración SQL carga los ejemplos de forma idempotente y revierte la transacción si falla.
+5. El runner de GitHub construye el target final `api`. Fly.io usa HTTPS, 512 MB por máquina, el puerto interno 8080 y `GET /api/health` como comprobación de vida. Comprueba también `GET /api/ready` y `GET /api/case-studies` tras el arranque. El escalado automático permite detener todas las máquinas inactivas, por lo que la primera petición puede necesitar esperar al arranque.
+6. En Vercel, usa la raíz del monorepo para resolver los workspaces de npm, Node.js 22 y la salida `apps/web/dist`. Configura `FLY_API_ORIGIN=https://page-eeev-g.fly.dev` al compilar `vercel.ts`. Cuando uses la API de despliegue, incluye el `vercel.json` compilado en el paquete de fuentes. Configura `CORS_ORIGIN=https://aethelyn-software.vercel.app` como secreto de Fly.io y vuelve a verificar el proxy y CORS.
 7. Realiza la promoción autorizada. Registra SHA, PR, método de merge, resultado CI, etiqueta, URLs, certificados y los dos identificadores de despliegue. Crea la etiqueta una sola vez y solo para el SHA aprobado en `main`. Documenta qué automatización, si existe, observa la etiqueta.
 
 ## Pruebas y monitorización
