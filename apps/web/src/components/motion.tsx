@@ -1,6 +1,6 @@
 import { createContext, useContext, useRef, useSyncExternalStore } from "react";
-import type { ReactNode } from "react";
-import { MotionConfig, motion, useScroll, useTransform } from "framer-motion";
+import type { PointerEvent, ReactNode } from "react";
+import { MotionConfig, motion, useInView, useMotionValue, useScroll, useSpring, useTransform } from "framer-motion";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
@@ -27,6 +27,82 @@ export function MotionPreferences({ children }: { children: ReactNode }) {
 
 export function useMotionPreference() {
     return useContext(MotionPreference);
+}
+
+function usePointerVector() {
+    const reduced = useMotionPreference();
+    const targetX = useMotionValue(0);
+    const targetY = useMotionValue(0);
+    const x = useSpring(targetX, { stiffness: 150, damping: 25 });
+    const y = useSpring(targetY, { stiffness: 150, damping: 25 });
+
+    function follow(event: PointerEvent<HTMLElement>) {
+        if (reduced || event.pointerType !== "mouse" || !window.matchMedia("(any-pointer: fine) and (any-hover: hover)").matches) {
+            return;
+        }
+        const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+        const normalize = (value: number, size: number) => Math.max(-1, Math.min(1, value / size * 2 - 1));
+        targetX.set(normalize(event.clientX - left, width));
+        targetY.set(normalize(event.clientY - top, height));
+    }
+
+    function reset() {
+        targetX.set(0);
+        targetY.set(0);
+    }
+
+    return { x, y, reduced, follow, reset };
+}
+
+export function Atmosphere({ children, testid }: { children: ReactNode; testid: string }) {
+    const ref = useRef<HTMLElement>(null);
+    const visible = useInView(ref);
+    const { x, y, reduced, follow, reset } = usePointerVector();
+    const spotlightX = useTransform(x, [-1, 1], [-105, 105]);
+    const spotlightY = useTransform(y, [-1, 1], [-68, 68]);
+
+    return (
+        <section
+            ref={ref}
+            className="showcase-atmosphere"
+            data-testid={testid}
+            onPointerMove={follow}
+            onPointerLeave={reset}
+            onPointerCancel={reset}
+        >
+            <div aria-hidden="true" className="showcase-grid" />
+            <div aria-hidden="true" className="showcase-mesh" data-moving={visible && !reduced} />
+            <motion.div
+                aria-hidden="true"
+                className="showcase-spotlight"
+                style={{ x: reduced ? 0 : spotlightX, y: reduced ? 0 : spotlightY }}
+            />
+            {children}
+        </section>
+    );
+}
+
+export function TiltSurface({ children, className }: { children: ReactNode; className?: string }) {
+    const { x, y, reduced, follow, reset } = usePointerVector();
+    const rotateX = useTransform(y, [-1, 1], [2.5, -2.5]);
+    const rotateY = useTransform(x, [-1, 1], [-2.5, 2.5]);
+    const lift = useTransform([x, y], ([horizontal, vertical]: number[]) => -Math.min(Math.hypot(horizontal ?? 0, vertical ?? 0), 1) * 3);
+
+    return (
+        <div
+            className="showcase-tilt"
+            onPointerMove={follow}
+            onPointerLeave={reset}
+            onPointerCancel={reset}
+        >
+            <motion.div
+                className={className}
+                style={reduced ? undefined : { rotateX, rotateY, y: lift }}
+            >
+                {children}
+            </motion.div>
+        </div>
+    );
 }
 
 interface MaskedLinesProps {

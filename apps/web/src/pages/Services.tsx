@@ -1,12 +1,11 @@
-import consultingImage from "@/assets/images/consulting.webp";
 import { useState } from "react";
 import { ArrowUpRight, Check } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useLang } from "@/context/LanguageContext";
-import { MaskedLines, Page, Reveal, RevealGroup, RevealItem } from "@/components/motion";
+import { Atmosphere, MaskedLines, Page, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { Eyebrow, SectionHead, usePageMeta } from "@/components/bits";
 import CtaBanner from "@/components/CtaBanner";
-import { SOLUTION_IDS, packageSolutions, solutionPath, solutionsCatalog } from "@/features/solutions/catalog";
+import { SOLUTION_IDS, packageSolutions, servicePackageImageAlt, solutionPath, solutionsCatalog } from "@/features/solutions/catalog";
 
 function RoiCalculator() {
     const { lang, t } = useLang();
@@ -76,21 +75,20 @@ export default function Services() {
     return (
         <Page testid="services-page">
             {/* HERO */}
-            <section className="relative overflow-hidden" data-testid="services-hero">
-                <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(37,99,235,0.07),transparent_55%)]"
-                />
-                <div className="relative mx-auto max-w-7xl px-5 pb-14 pt-12 sm:px-8 lg:px-10 lg:pb-20 lg:pt-16">
-                    <Eyebrow>{s.eyebrow}</Eyebrow>
+            <Atmosphere testid="services-hero">
+                <div className="mx-auto max-w-7xl px-5 pb-14 pt-12 sm:px-8 lg:px-10 lg:pb-20 lg:pt-20">
+                    <Eyebrow light>{s.eyebrow}</Eyebrow>
                     <MaskedLines
                         lines={s.titleLines}
-                        delay={0.1}
-                        className="mt-5 max-w-4xl font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl"
+                        className="showcase-headline mt-5 max-w-4xl font-display text-[clamp(2.65rem,6vw,5rem)] font-semibold leading-[1.04] tracking-[-0.055em] text-white"
                     />
-                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">{s.lead}</p>
+                    <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300 sm:text-xl">{s.lead}</p>
+                    <Link to="/solutions" className="btn-invert showcase-action mt-8">
+                        {t.nav.solutions}
+                        <ArrowUpRight className="size-4" aria-hidden="true" />
+                    </Link>
                 </div>
-            </section>
+            </Atmosphere>
 
             {/* SERVICE BREAKDOWN */}
             <section className="border-t border-line" data-testid="services-detail-section">
@@ -98,66 +96,99 @@ export default function Services() {
                     <Reveal>
                         <SectionHead eyebrow={s.eyebrow} title={s.detailTitle} />
                     </Reveal>
-                    <div className="mt-14 space-y-0">
-                        {s.items.map((svc, i) => (
-                            <Reveal key={svc.id} delay={0.02 * i}>
+                    <RevealGroup className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+                        {s.items.map((svc) => (
+                            <RevealItem key={svc.id} className="flex md:last:col-span-2 lg:last:col-span-1">
                                 <article
-                                    className={`grid gap-8 border-t border-line py-12 lg:grid-cols-12 lg:gap-12 ${
-                                        i === s.items.length - 1 ? "border-b" : ""
-                                    }`}
+                                    className="interactive-card flex w-full flex-col overflow-hidden rounded-[1.55rem] border border-slate-200 bg-white"
                                     data-testid={`service-detail-${svc.id}`}
                                 >
-                                    <div className="lg:col-span-5">
-                                        <h3 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                                    <div className="aspect-[3/2] overflow-hidden bg-slate-100">
+                                        <img
+                                            src={`/images/services/${svc.id}.webp`}
+                                            alt={servicePackageImageAlt[lang][svc.id]}
+                                            width={1200}
+                                            height={800}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="showcase-card-image size-full object-cover"
+                                        />
+                                    </div>
+                                    <div className="flex flex-1 flex-col p-6 sm:p-7">
+                                        <h3 className="font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
                                             {svc.title}
                                         </h3>
-                                        <p className="mt-4 leading-relaxed text-slate-600">{svc.text}</p>
+                                        <p className="mt-3 leading-relaxed text-slate-600">{svc.text}</p>
+                                        <ul className="my-5 grid gap-3 text-sm text-slate-700">
+                                            {svc.deliverables.map((deliverable) => (
+                                                <li key={deliverable} className="flex items-start gap-2.5">
+                                                    <Check className="mt-0.5 size-4 shrink-0 text-cobalt" aria-hidden="true" />
+                                                    {deliverable}
+                                                </li>
+                                            ))}
+                                        </ul>
                                         <Link
                                             to={solutionPath(packageSolutions[svc.id])}
-                                            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cobalt underline decoration-cobalt/40 underline-offset-4 hover:decoration-cobalt"
+                                            className="mt-auto inline-flex min-h-11 items-center justify-between gap-2 rounded-lg border-t pt-3 text-sm font-semibold text-cobalt hover:text-cobalt-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt"
                                             data-testid={`service-solution-${svc.id}`}
                                         >
                                             {t.solutions.viewCapability}
                                             <ArrowUpRight className="size-4" aria-hidden="true" />
                                         </Link>
                                     </div>
-                                    <ul className="grid content-start gap-3 sm:grid-cols-2 lg:col-span-7">
-                                        {svc.deliverables.map((d) => (
-                                            <li
-                                                key={d}
-                                                className="flex items-start gap-2.5 rounded-xl border border-slate-200/90 bg-white p-4 text-sm text-slate-700"
-                                            >
-                                                <Check className="mt-0.5 h-4 w-4 shrink-0 text-cobalt" aria-hidden="true" />
-                                                {d}
-                                            </li>
-                                        ))}
-                                    </ul>
                                 </article>
-                            </Reveal>
+                            </RevealItem>
                         ))}
-                    </div>
+                    </RevealGroup>
                 </div>
             </section>
 
             <section className="border-t border-line bg-limestone/40" data-testid="service-capabilities">
                 <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
                     <SectionHead title={t.solutions.exploreTitle} lead={t.solutions.exploreLead} />
-                    <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                        {SOLUTION_IDS.map((id) => (
-                            <Link
-                                key={id}
-                                to={solutionPath(id)}
-                                className="group rounded-2xl border border-line bg-white p-6 focus-visible:ring-2 focus-visible:ring-cobalt hover:border-cobalt/60"
-                                data-testid={`service-capability-${id}`}
-                            >
-                                <h3 className="flex items-start justify-between gap-3 font-display text-xl font-bold tracking-tight text-ink group-hover:text-cobalt">
-                                    {capabilities[id].title}
-                                    <ArrowUpRight className="mt-1 size-4 shrink-0 text-cobalt" aria-hidden="true" />
-                                </h3>
-                                <p className="mt-3 text-sm leading-relaxed text-slate-600">{capabilities[id].summary}</p>
-                            </Link>
-                        ))}
-                    </div>
+                    <RevealGroup className="mt-10 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+                        {SOLUTION_IDS.map((id) => {
+                            const capability = capabilities[id];
+                            const featured = id === "mobile";
+
+                            return (
+                                <RevealItem key={id} className={featured ? "sm:col-span-2" : undefined}>
+                                    <Link
+                                        to={solutionPath(id)}
+                                        className={`interactive-card group grid h-full overflow-hidden rounded-[1.55rem] border border-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt ${
+                                            featured ? "bg-ink sm:grid-cols-2 sm:items-center" : "content-start bg-white"
+                                        }`}
+                                        data-testid={`service-capability-${id}`}
+                                    >
+                                        <div className="aspect-[3/2] overflow-hidden bg-slate-100">
+                                            <img
+                                                src={`/images/services/${id}.webp`}
+                                                alt={capability.imageAlt}
+                                                width={1200}
+                                                height={800}
+                                                loading="lazy"
+                                                decoding="async"
+                                                className="showcase-card-image size-full object-cover"
+                                            />
+                                        </div>
+                                        <div className="p-6">
+                                            <h3 className={`flex items-start justify-between gap-2 font-display font-semibold tracking-tight ${
+                                                featured ? "text-3xl text-white" : "text-xl text-ink"
+                                            }`}>
+                                                {capability.title}
+                                                <ArrowUpRight className={`mt-1 size-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:-translate-y-1 motion-safe:group-hover:translate-x-1 ${
+                                                    featured ? "text-blue-300" : "text-cobalt"
+                                                }`} aria-hidden="true" />
+                                            </h3>
+                                            <p className={`mt-3 text-sm leading-relaxed ${featured ? "text-slate-300" : "text-slate-600"}`}>
+                                                {capability.summary}
+                                            </p>
+                                        </div>
+                                    </Link>
+                                </RevealItem>
+                            );
+                        })}
+                    </RevealGroup>
                 </div>
             </section>
 
@@ -193,22 +224,6 @@ export default function Services() {
             <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28" data-testid="roi-section">
                 <Reveal>
                     <RoiCalculator />
-                </Reveal>
-                <Reveal delay={0.1}>
-                    <figure className="mt-10">
-                        <img
-                            src={consultingImage}
-                            alt={lang === "es" ? "Personas revisando un proyecto alrededor de una mesa" : "People reviewing a project around a table"}
-                            width={1600}
-                            height={1067}
-                            loading="lazy"
-                            decoding="async"
-                            className="aspect-[16/8] w-full rounded-2xl border border-line object-cover"
-                        />
-                        <figcaption className="mt-3 text-sm text-slate-600">
-                            {lang === "es" ? "Fotografía ilustrativa" : "Illustrative photograph"}
-                        </figcaption>
-                    </figure>
                 </Reveal>
             </section>
 
