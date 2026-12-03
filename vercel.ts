@@ -1,4 +1,5 @@
-const origin = process.env.FLY_API_ORIGIN;
+const origin = process.env.FLY_API_ORIGIN
+    ?? (process.env.VERCEL_ENV === "production" ? "https://page-eeev-g.fly.dev" : undefined);
 const api = typeof origin === "string" && URL.canParse(origin) ? new URL(origin) : undefined;
 
 if (!api || api.protocol !== "https:" || api.username || api.password || api.pathname !== "/" || api.search || api.hash) {
@@ -31,7 +32,7 @@ export const config = {
     installCommand: "npm ci",
     buildCommand: "npm run build -w @aethelyn/shared && npm run build -w @aethelyn/web",
     outputDirectory: "apps/web/dist",
-    git: { deploymentEnabled: false },
+    git: { deploymentEnabled: { "**": false, main: true } },
     proxy: { entrypoint: "proxy.ts", matcher: adminApi },
     rewrites: [
         { source: apiPaths, destination: `${api.origin}${apiPaths}` },
