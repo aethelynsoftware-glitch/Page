@@ -86,11 +86,11 @@ La compilación web queda en `apps/web/dist`. El Dockerfile produce dos imágene
 
 La configuración de Nginx incluida se dirige a `api:3000` en la red de Compose y pasa una sola dirección de cliente a Express. Si usas otro ingreso, adapta el proxy y `TRUST_PROXY_HOPS` a la topología real. Con varias réplicas, aplica el límite compartido en el ingreso si necesitas mantener el mismo máximo por IP.
 
-### Despliegue en Vercel
+### Despliegue en Fly.io y Vercel
 
-`vercel.json` configura dos servicios: `api` (Express) y `web` (Vite). El rewrite público `/api/(.*)` dirige las llamadas del navegador a la API; el rewrite final `/(.*)` dirige el resto a la web. Ambos servicios construyen desde el workspace npm de la raíz para incluir `packages/shared`. La API no llama a otro servicio de la aplicación, por lo que no necesita un binding.
+`fly.toml` despliega la API Express y ejecuta las migraciones contra Neon PostgreSQL. Vercel compila el frontend Vite y el workspace compartido desde la raíz. El rewrite de `vercel.ts` reenvía las peticiones relativas a `/api` al origen HTTPS de Fly.io.
 
-Configura `DATABASE_URL` como variable de entorno de Vercel para la API y aplica las migraciones a la base de datos antes de enviar tráfico. Ajusta también `TRUST_PROXY_HOPS` a la topología del ingreso para que Express identifique correctamente la IP cliente al aplicar el límite de consultas. La base de datos PostgreSQL debe ser accesible desde Vercel; no forma parte de estos servicios.
+Configura `DATABASE_URL` en el gestor de secretos de Fly.io y `FLY_API_ORIGIN` en Vercel. Consulta el [manual de producción](docs/PRODUCTION_RUNBOOK.md) para las comprobaciones de salud, CORS, respaldo y recuperación.
 
 La copia recuperada queda en el primer commit como referencia. Los compilados se regeneran durante la construcción y están excluidos del árbol de trabajo versionado.
 

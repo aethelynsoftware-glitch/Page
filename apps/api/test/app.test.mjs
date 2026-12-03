@@ -53,10 +53,82 @@ test("rejects malformed, oversized and unsupported requests before storage", asy
     const { post, saved } = await startTestApp(t);
     assert.equal((await post(JSON.stringify({ ...inquiry, email: "invalid" }))).status, 400);
     assert.equal((await post(JSON.stringify({ ...inquiry, name: "Ana\0" }))).status, 400);
+    assert.equal((await post(JSON.stringify({ ...inquiry, unexpected: true }))).status, 400);
     assert.equal((await post("{")).status, 400);
     assert.equal((await post("x", "text/plain")).status, 415);
     assert.equal((await post(JSON.stringify({ ...inquiry, message: "a".repeat(35_000) }))).status, 413);
     assert.equal(saved.length, 0);
+});
+
+test("sets API security headers and keeps browser requests same-origin", async (t) => {
+    const { baseUrl } = await startTestApp(t);
+    const health = await fetch(baseUrl + "/api/health");
+    assert.equal(health.status, 200);
+    assert.equal(health.headers.get("cache-control"), "no-store");
+    assert.equal(health.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(health.headers.get("x-powered-by"), null);
+
+    const preflight = await fetch(baseUrl + INQUIRIES_PATH, {
+        method: "OPTIONS",
+        headers: {
+            Origin: "https://different.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    });
+    assert.equal(preflight.headers.get("access-control-allow-origin"), null);
+    assert.equal(preflight.headers.get("access-control-allow-credentials"), null);
+});
+
+test("allows CORS preflight and JSON submissions for the configured origin", async (t) => {
+    const origin = "https://frontend.example";
+    const { baseUrl, saved } = await startTestApp(t, { corsOrigin: origin });
+    const preflight = await fetch(baseUrl + INQUIRIES_PATH, {
+        method: "OPTIONS",
+        headers: {
+            Origin: origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    });
+    assert.equal(preflight.status, 204);
+    assert.equal(preflight.headers.get("vary"), "Origin");
+    assert.equal(preflight.headers.get("access-control-allow-origin"), origin);
+    assert.equal(preflight.headers.get("access-control-allow-methods"), "GET, HEAD, POST");
+    assert.equal(preflight.headers.get("access-control-allow-headers"), "Content-Type");
+    assert.equal(preflight.headers.get("access-control-allow-credentials"), null);
+    assert.equal(saved.length, 0);
+
+    const response = await fetch(baseUrl + INQUIRIES_PATH, {
+        method: "POST",
+        headers: { Origin: origin, "Content-Type": "application/json" },
+        body: JSON.stringify(inquiry),
+    });
+    assert.equal(response.status, 201);
+    assert.equal(response.headers.get("access-control-allow-origin"), origin);
+    assert.equal(response.headers.get("vary"), "Origin");
+    assert.equal(response.headers.get("access-control-allow-credentials"), null);
+    assert.equal(saved.length, 1);
+});
+
+test("keeps regular requests working without granting CORS to other origins", async (t) => {
+    const { baseUrl, post, saved } = await startTestApp(t, { corsOrigin: "https://frontend.example" });
+    const origin = "https://other.example";
+    const preflight = await fetch(baseUrl + INQUIRIES_PATH, {
+        method: "OPTIONS",
+        headers: { Origin: origin, "Access-Control-Request-Method": "POST" },
+    });
+    assert.equal(preflight.headers.get("vary"), "Origin");
+    assert.equal(preflight.headers.get("access-control-allow-origin"), null);
+    assert.equal(preflight.headers.get("access-control-allow-methods"), null);
+    assert.equal(saved.length, 0);
+
+    const health = await fetch(baseUrl + "/api/health", { headers: { Origin: origin } });
+    assert.equal(health.status, 200);
+    assert.equal(health.headers.get("vary"), "Origin");
+    assert.equal(health.headers.get("access-control-allow-origin"), null);
+    assert.equal((await post(JSON.stringify(inquiry))).status, 201);
+    assert.equal(saved.length, 1);
 });
 
 test("enforces the contact submission limit", async (t) => {

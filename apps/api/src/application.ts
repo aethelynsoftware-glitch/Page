@@ -14,6 +14,7 @@ export function createApplication(env: NodeJS.ProcessEnv = process.env) {
             await pool.query("SELECT EXISTS (SELECT 1 FROM inquiries), EXISTS (SELECT 1 FROM case_studies)");
         },
         trustProxyHops: config.TRUST_PROXY_HOPS,
+        corsOrigin: config.CORS_ORIGIN,
     });
 
     return { app, config, pool };

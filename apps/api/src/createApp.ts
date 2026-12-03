@@ -12,6 +12,7 @@ interface AppDependencies {
     caseStudies: CaseStudyRepository;
     checkReadiness(): Promise<void>;
     trustProxyHops?: number;
+    corsOrigin?: string;
 }
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
@@ -41,13 +42,25 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     response.status(500).json({ error: "internal_error" });
 };
 
-export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0 }: AppDependencies) {
+export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0, corsOrigin }: AppDependencies) {
     const app = express();
     app.disable("x-powered-by");
     app.set("trust proxy", trustProxyHops || false);
     app.use(helmet());
-    app.use("/api", (_request, response, next) => {
+    app.use("/api", (request, response, next) => {
         response.set("Cache-Control", "no-store");
+        if (corsOrigin) {
+            response.vary("Origin");
+            if (request.get("Origin") === corsOrigin) {
+                response.set("Access-Control-Allow-Origin", corsOrigin);
+                if (request.method === "OPTIONS" && request.get("Access-Control-Request-Method")) {
+                    response.set("Access-Control-Allow-Methods", "GET, HEAD, POST");
+                    response.set("Access-Control-Allow-Headers", "Content-Type");
+                    response.status(204).end();
+                    return;
+                }
+            }
+        }
         next();
     });
 
