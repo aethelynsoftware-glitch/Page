@@ -125,6 +125,7 @@ export const translations = {
             formTitle: "Envíanos tu consulta",
             form: {
                 name: "Nombre", namePh: "Tu nombre", email: "Correo electrónico", emailPh: "tu@negocio.com",
+                phone: "WhatsApp (opcional)", phonePh: "+591 70000000", invalidPhone: "Incluye + y el código de país.",
                 company: "Negocio (opcional)", companyPh: "Nombre de tu negocio", service: "Línea de servicio",
                 budget: "Estado del presupuesto (opcional)", budgetOptions: { review: "En evaluación", defined: "Ya definido", discuss: "Prefiero conversarlo" },
                 message: "Mensaje", messagePh: "¿Qué quieres resolver o construir?", submit: "Enviar consulta", sending: "Enviando…",
@@ -269,6 +270,7 @@ export const translations = {
             formTitle: "Send us an inquiry",
             form: {
                 name: "Name", namePh: "Your name", email: "Email", emailPh: "you@business.com",
+                phone: "WhatsApp (optional)", phonePh: "+591 70000000", invalidPhone: "Include + and the country code.",
                 company: "Business (optional)", companyPh: "Your business name", service: "Service line",
                 budget: "Budget status (optional)", budgetOptions: { review: "Under review", defined: "Already set", discuss: "Prefer to discuss" },
                 message: "Message", messagePh: "What do you want to solve or build?", submit: "Send inquiry", sending: "Sending…",

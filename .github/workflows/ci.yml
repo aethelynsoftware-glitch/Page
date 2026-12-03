@@ -61,7 +61,18 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: 22
+          cache: npm
       - run: docker compose up --build --detach --wait --wait-timeout 120
+      - name: Verify admin API, browser, and proxy against the Compose database
+        env:
+          ADMIN_INTEGRATION_DATABASE_URL: postgres://aethelyn:aethelyn-local@127.0.0.1:5432/aethelyn
+        run: |
+          npm ci
+          npm run build
+          node --experimental-strip-types --test apps/api/test/admin-*.integration.mjs
       - name: Verify the production images and database
         shell: bash
         run: |
@@ -76,6 +87,13 @@ jobs:
             page_type=$(curl --fail --silent --show-error --output /dev/null \
               --write-out '%{content_type}' "$base_url/$route")
             [[ "$page_type" == text/html* ]]
+          done
+          for route in admin admin/login admin/security; do
+            headers=$(curl --fail --silent --show-error --head "$base_url/$route")
+            grep -iq '^content-type: text/html' <<< "$headers"
+            grep -iq '^cache-control: no-store' <<< "$headers"
+            grep -iq '^x-robots-tag: noindex, nofollow' <<< "$headers"
+            grep -iq '^x-frame-options: DENY' <<< "$headers"
           done
           for asset in presencia negocio custom "${solution_slugs[@]}"; do
             media_type=$(curl --fail --silent --show-error --output /dev/null \

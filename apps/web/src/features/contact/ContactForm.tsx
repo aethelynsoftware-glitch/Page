@@ -7,13 +7,15 @@ import { CONTACT_PHONE, CONTACT_TEL, whatsappLink } from "@/config/contact";
 import { useLang } from "@/context/LanguageContext";
 import { InquiryRequestError, submitInquiry } from "./submitInquiry";
 
-const emptyForm: Required<Inquiry> = {
-    name: "", email: "", company: "", service: "", budget: "", message: "",
+type ContactFields = Required<Inquiry>;
+
+const emptyForm: ContactFields = {
+    name: "", email: "", phone: "", company: "", service: "", budget: "", message: "",
 };
 
 const BUDGET_STATUSES = ["review", "defined", "discuss"] as const;
 
-type InquiryField = keyof Inquiry;
+type InquiryField = keyof ContactFields;
 type FieldErrors = Partial<Record<InquiryField, string>>;
 
 export function ContactForm() {
@@ -24,7 +26,7 @@ export function ContactForm() {
     const [invalidFields, setInvalidFields] = useState<InquiryField[]>([]);
     const [sending, setSending] = useState(false);
 
-    const messages: FieldErrors = { name: f.required, email: f.invalidEmail, message: f.shortMessage };
+    const messages: FieldErrors = { name: f.required, email: f.invalidEmail, phone: f.invalidPhone, message: f.shortMessage };
     const errors: FieldErrors = {};
     for (const field of invalidFields) errors[field] = messages[field] ?? f.invalidInput;
 
@@ -40,7 +42,8 @@ export function ContactForm() {
         event.preventDefault();
         if (sending) return;
 
-        const result = inquirySchema.safeParse(values);
+        const normalizedPhone = values.phone.trim().replace(/[\s().-]/g, "");
+        const result = inquirySchema.safeParse({ ...values, phone: normalizedPhone || undefined });
         if (!result.success) {
             const fields = Object.keys(result.error.flatten().fieldErrors);
             setInvalidFields(fields.filter((field): field is InquiryField => Object.hasOwn(emptyForm, field)));
@@ -110,6 +113,25 @@ export function ContactForm() {
                             data-testid="contact-form-email-input"
                         />
                         {errors.email && <p id="cf-email-error" className="field-error" role="alert" data-testid="contact-form-email-error">{errors.email}</p>}
+                    </div>
+                </div>
+
+                <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                        <label htmlFor="cf-phone" className="field-label">{f.phone}</label>
+                        <input
+                            id="cf-phone"
+                            aria-invalid={Boolean(errors.phone)}
+                            aria-describedby={errors.phone ? "cf-phone-error" : undefined}
+                            autoComplete="tel"
+                            maxLength={32}
+                            type="tel"
+                            value={values.phone}
+                            onChange={set("phone")}
+                            placeholder={f.phonePh}
+                            className="field-input"
+                        />
+                        {errors.phone && <p id="cf-phone-error" className="field-error" role="alert">{errors.phone}</p>}
                     </div>
                     <div>
                         <label htmlFor="cf-company" className="field-label">{f.company}</label>

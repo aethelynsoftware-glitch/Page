@@ -9,13 +9,14 @@ import Navbar from "@/components/Navbar";
 import { MotionPreferences, useMotionPreference } from "@/components/motion";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
-import { Toaster } from "sonner";
 import Home from "@/pages/Home";
 const Services = lazy(() => import("@/pages/Services"));
 const Solutions = lazy(() => import("@/pages/Solutions"));
 const Work = lazy(() => import("@/pages/Work"));
 const About = lazy(() => import("@/pages/About"));
 const Contact = lazy(() => import("@/pages/Contact"));
+const AdminApp = lazy(() => import("@/features/admin/AdminApp"));
+const PublicToaster = lazy(() => import("sonner").then(({ Toaster }) => ({ default: Toaster })));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
     state: { error: Error | null } = { error: null };
@@ -104,6 +105,9 @@ function Shell() {
             </div>
             <Footer />
             <FloatingWhatsApp />
+            <Suspense fallback={null}>
+                <PublicToaster position="bottom-left" mobileOffset={{ bottom: "5.75rem" }} richColors />
+            </Suspense>
         </div>
     );
 }
@@ -114,10 +118,14 @@ export default function App() {
             <LanguageProvider>
                 <MotionPreferences>
                     <BrowserRouter>
-                        <Shell />
+                        <Routes>
+                            <Route path="/admin/*" element={<Suspense fallback={<p className="p-6" role="status">Cargando…</p>}>
+                                <AdminApp />
+                            </Suspense>} />
+                            <Route path="*" element={<Shell />} />
+                        </Routes>
                     </BrowserRouter>
                 </MotionPreferences>
-                <Toaster position="bottom-left" mobileOffset={{ bottom: "5.75rem" }} richColors />
             </LanguageProvider>
         </ErrorBoundary>
     );

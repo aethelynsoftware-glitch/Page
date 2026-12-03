@@ -10,11 +10,11 @@ export function postgresInquiries(pool: Pool): InquiryRepository {
     return {
         async create(inquiry) {
             const id = randomUUID();
-            const { name, email, company, service, budget, message } = inquiry;
+            const { name, email, company, service, budget, message, phone } = inquiry;
             await pool.query(
-                `INSERT INTO inquiries (id, name, email, company, service, budget, message)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-                [id, name, email, company || null, service || null, budget || null, message],
+                `INSERT INTO inquiries (id, name, email, company, service, budget, message, phone)
+                 VALUES ($1, $2, $3, $4, $5, $6, $7, $8)`,
+                [id, name, email, company || null, service || null, budget || null, message, phone ?? null],
             );
             return id;
         },
