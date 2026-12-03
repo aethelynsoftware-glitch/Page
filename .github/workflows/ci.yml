@@ -32,6 +32,13 @@ jobs:
         run: |
           curl --fail --silent --show-error http://127.0.0.1:8080/contact > /dev/null
           curl --fail --silent --show-error http://127.0.0.1:8080/api/ready
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/case-studies \
+            | jq -e '[.cases[].id] | contains(["restaurant-qr-menu", "apparel-inventory-delivery"])'
+          for asset in wordmark-dark wordmark-light mascot-bit mascot-byte brand-banner; do
+            media_type=$(curl --fail --silent --show-error --output /dev/null \
+              --write-out '%{content_type}' "http://127.0.0.1:8080/brand/$asset.webp")
+            test "$media_type" = image/webp
+          done
           curl --fail --silent --show-error http://127.0.0.1:8080/api/inquiries \
             -H 'Content-Type: application/json' \
             --data '{"name":"CI Smoke Test","email":"ci@example.com","message":"Verificación de la persistencia."}'

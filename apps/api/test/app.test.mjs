@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { test } from "node:test";
-import { INQUIRIES_PATH, inquiryResponseSchema } from "@aethelyn/shared";
+import {
+    CASE_STUDIES_PATH, INQUIRIES_PATH, caseStudiesResponseSchema, inquiryResponseSchema,
+} from "@aethelyn/shared";
 import { createApp } from "../dist/app.js";
 
 async function startTestApp(t, dependencies = {}) {
@@ -14,6 +16,7 @@ async function startTestApp(t, dependencies = {}) {
                 return randomUUID();
             },
         },
+        caseStudies: { list: async () => [] },
         checkReadiness: async () => {},
         ...dependencies,
     }).listen(0, "127.0.0.1");
@@ -67,10 +70,36 @@ test("enforces the contact submission limit", async (t) => {
     assert.equal(saved.length, 10);
 });
 
-test("reports failed database readiness and failed writes independently of liveness", async (t) => {
+test("lists bilingual portfolio demonstrations", async (t) => {
+    const localized = (es, en) => ({ es, en });
+    const cases = [{
+        id: "restaurant-qr-menu",
+        branch: "presencia",
+        title: localized("Menú QR", "QR menu"),
+        sector: localized("Restaurantes", "Restaurants"),
+        challenge: localized("Consultar la carta", "Check the menu"),
+        approach: localized("Abrir la carta vía QR", "Open the menu via QR"),
+        features: [localized("Fotos y precios", "Photos and prices")],
+    }];
+    const { baseUrl } = await startTestApp(t, { caseStudies: { list: async () => cases } });
+
+    const response = await fetch(baseUrl + CASE_STUDIES_PATH);
+    assert.equal(response.status, 200);
+    assert.deepEqual(caseStudiesResponseSchema.parse(await response.json()), { cases });
+});
+
+test("supports an empty portfolio", async (t) => {
+    const { baseUrl } = await startTestApp(t);
+    const response = await fetch(baseUrl + CASE_STUDIES_PATH);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { cases: [] });
+});
+
+test("reports failed database operations independently of liveness", async (t) => {
     const offline = async () => { throw Error("test database unavailable"); };
     const { baseUrl, post } = await startTestApp(t, {
         inquiries: { create: offline },
+        caseStudies: { list: offline },
         checkReadiness: offline,
     });
     assert.equal((await fetch(baseUrl + "/api/health")).status, 200);
@@ -78,4 +107,7 @@ test("reports failed database readiness and failed writes independently of liven
     const response = await post(JSON.stringify(inquiry));
     assert.equal(response.status, 500);
     assert.deepEqual(await response.json(), { error: "internal_error" });
+    const portfolio = await fetch(baseUrl + CASE_STUDIES_PATH);
+    assert.equal(portfolio.status, 500);
+    assert.deepEqual(await portfolio.json(), { error: "internal_error" });
 });

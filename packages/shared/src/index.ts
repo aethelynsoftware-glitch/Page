@@ -1,7 +1,4 @@
-import { z } from "zod";
-
-// These schemas also run in browsers that prohibit dynamic code evaluation.
-z.config({ jitless: true });
+import { z } from "./validation.js";
 
 export const INQUIRIES_PATH = "/api/inquiries";
 
@@ -35,3 +32,6 @@ export const inquiryResponseSchema = z.object({
 
 export type Inquiry = z.infer<typeof inquirySchema>;
 export type InquiryResponse = z.infer<typeof inquiryResponseSchema>;
+
+export { CASE_STUDIES_PATH, CASE_STUDY_BRANCHES, caseStudiesResponseSchema } from "./caseStudies.js";
+export type { CaseStudy } from "./caseStudies.js";

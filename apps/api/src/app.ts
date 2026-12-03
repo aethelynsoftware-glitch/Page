@@ -1,13 +1,15 @@
-import { INQUIRIES_PATH, inquirySchema } from "@aethelyn/shared";
+import { CASE_STUDIES_PATH, INQUIRIES_PATH, inquirySchema } from "@aethelyn/shared";
 import type { InquiryResponse } from "@aethelyn/shared";
 import express from "express";
 import type { ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+import type { CaseStudyRepository } from "./caseStudies/repository.js";
 import type { InquiryRepository } from "./inquiries/repository.js";
 
 interface AppDependencies {
     inquiries: InquiryRepository;
+    caseStudies: CaseStudyRepository;
     checkReadiness(): Promise<void>;
     trustProxyHops?: number;
 }
@@ -39,7 +41,7 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     response.status(500).json({ error: "internal_error" });
 };
 
-export function createApp({ inquiries, checkReadiness, trustProxyHops = 0 }: AppDependencies) {
+export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0 }: AppDependencies) {
     const app = express();
     app.disable("x-powered-by");
     app.set("trust proxy", trustProxyHops || false);
@@ -59,6 +61,10 @@ export function createApp({ inquiries, checkReadiness, trustProxyHops = 0 }: App
         } catch {
             response.status(503).json({ status: "unavailable" });
         }
+    });
+
+    app.get(CASE_STUDIES_PATH, async (_request, response) => {
+        response.json({ cases: await caseStudies.list() });
     });
 
     app.post(
