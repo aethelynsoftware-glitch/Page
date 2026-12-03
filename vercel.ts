@@ -8,31 +8,51 @@ if (!api || api.protocol !== "https:" || api.username || api.password || api.pat
 const pages = "/:page(about|contact|services|work|case-studies)";
 const solutions = "/solutions/:slug?";
 const apiPaths = "/api/:path*";
-const htmlHeaders = [
-    { key: "Cache-Control", value: "no-cache" },
-    {
-        key: "Content-Security-Policy",
-        value: "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
-    },
+const adminPages = "/admin/:path*";
+const adminApi = ["/api/admin/:path*", "/api/auth/:path*"];
+const securityHeaders = [
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "X-Frame-Options", value: "DENY" },
 ];
 
-export default {
+const htmlHeaders = [
+    ...securityHeaders,
+    { key: "Cache-Control", value: "no-cache" },
+    {
+        key: "Content-Security-Policy",
+        value: "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'",
+    },
+];
+
+export const config = {
     framework: "vite",
     installCommand: "npm ci",
     buildCommand: "npm run build -w @aethelyn/shared && npm run build -w @aethelyn/web",
     outputDirectory: "apps/web/dist",
     git: { deploymentEnabled: false },
+    proxy: { entrypoint: "proxy.ts", matcher: adminApi },
     rewrites: [
         { source: apiPaths, destination: `${api.origin}${apiPaths}` },
+        { source: adminPages, destination: "/index.html" },
         { source: pages, destination: "/index.html" },
         { source: solutions, destination: "/index.html" },
     ],
     headers: [
         ...["/", "/index.html", pages, solutions].map((source) => ({ source, headers: htmlHeaders })),
+        {
+            source: adminPages,
+            headers: [
+                ...securityHeaders,
+                {
+                    key: "Content-Security-Policy",
+                    value: "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+                },
+                { key: "Cache-Control", value: "no-store" },
+                { key: "X-Robots-Tag", value: "noindex, nofollow" },
+            ],
+        },
         { source: apiPaths, headers: [{ key: "Cache-Control", value: "no-store" }] },
         {
             source: "/assets/:file([\\w-]+-[\\w-]{8}\\.[a-zA-Z0-9]+)",
@@ -44,3 +64,5 @@ export default {
         },
     ],
 };
+
+export default config;
