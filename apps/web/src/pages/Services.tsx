@@ -1,11 +1,12 @@
 import consultingImage from "@/assets/images/consulting.webp";
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
+import { Link } from "react-router-dom";
 import { useLang } from "@/context/LanguageContext";
 import { MaskedLines, Page, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { Eyebrow, SectionHead, usePageMeta } from "@/components/bits";
 import CtaBanner from "@/components/CtaBanner";
-
+import { SOLUTION_IDS, packageSolutions, solutionPath, solutionsCatalog } from "@/features/solutions/catalog";
 
 function RoiCalculator() {
     const { lang, t } = useLang();
@@ -70,6 +71,7 @@ export default function Services() {
     const { lang, t } = useLang();
     usePageMeta(t.meta.services);
     const s = t.services;
+    const capabilities = solutionsCatalog[lang];
 
     return (
         <Page testid="services-page">
@@ -110,6 +112,14 @@ export default function Services() {
                                             {svc.title}
                                         </h3>
                                         <p className="mt-4 leading-relaxed text-slate-600">{svc.text}</p>
+                                        <Link
+                                            to={solutionPath(packageSolutions[svc.id])}
+                                            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-cobalt underline decoration-cobalt/40 underline-offset-4 hover:decoration-cobalt"
+                                            data-testid={`service-solution-${svc.id}`}
+                                        >
+                                            {t.solutions.viewCapability}
+                                            <ArrowUpRight className="size-4" aria-hidden="true" />
+                                        </Link>
                                     </div>
                                     <ul className="grid content-start gap-3 sm:grid-cols-2 lg:col-span-7">
                                         {svc.deliverables.map((d) => (
@@ -124,6 +134,28 @@ export default function Services() {
                                     </ul>
                                 </article>
                             </Reveal>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            <section className="border-t border-line bg-limestone/40" data-testid="service-capabilities">
+                <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
+                    <SectionHead title={t.solutions.exploreTitle} lead={t.solutions.exploreLead} />
+                    <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                        {SOLUTION_IDS.map((id) => (
+                            <Link
+                                key={id}
+                                to={solutionPath(id)}
+                                className="group rounded-2xl border border-line bg-white p-6 focus-visible:ring-2 focus-visible:ring-cobalt hover:border-cobalt/60"
+                                data-testid={`service-capability-${id}`}
+                            >
+                                <h3 className="flex items-start justify-between gap-3 font-display text-xl font-bold tracking-tight text-ink group-hover:text-cobalt">
+                                    {capabilities[id].title}
+                                    <ArrowUpRight className="mt-1 size-4 shrink-0 text-cobalt" aria-hidden="true" />
+                                </h3>
+                                <p className="mt-3 text-sm leading-relaxed text-slate-600">{capabilities[id].summary}</p>
+                            </Link>
                         ))}
                     </div>
                 </div>

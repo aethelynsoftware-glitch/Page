@@ -10,6 +10,6 @@ const whatsappMessages: Record<Language, string> = {
     en: "Hello, Aethelyn Software. I would like to discuss a project for my business.",
 };
 
-export function whatsappLink(language: Language) {
-    return `https://wa.me/59177897724?text=${encodeURIComponent(whatsappMessages[language])}`;
+export function whatsappLink(language: Language, message = whatsappMessages[language]) {
+    return `https://wa.me/59177897724?text=${encodeURIComponent(message)}`;
 }

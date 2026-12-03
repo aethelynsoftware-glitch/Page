@@ -12,6 +12,7 @@ import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Toaster } from "sonner";
 import Home from "@/pages/Home";
 const Services = lazy(() => import("@/pages/Services"));
+const Solutions = lazy(() => import("@/pages/Solutions"));
 const Work = lazy(() => import("@/pages/Work"));
 const About = lazy(() => import("@/pages/About"));
 const Contact = lazy(() => import("@/pages/Contact"));
@@ -39,12 +40,17 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
     }
 }
 
+function pagePath(pathname: string) {
+    return pathname.startsWith("/solutions/") ? "/solutions" : pathname;
+}
+
 function ScrollManager({ lenisRef }: { lenisRef: RefObject<Lenis | null> }) {
     const { pathname } = useLocation();
+    const page = pagePath(pathname);
     useEffect(() => {
         if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
         else window.scrollTo(0, 0);
-    }, [pathname, lenisRef]);
+    }, [page, lenisRef]);
     return null;
 }
 
@@ -52,9 +58,10 @@ function AnimatedRoutes() {
     const location = useLocation();
     return (
         <AnimatePresence mode="wait" initial={false}>
-            <Routes location={location} key={location.pathname}>
+            <Routes location={location} key={pagePath(location.pathname)}>
                 <Route path="/" element={<Home />} />
                 <Route path="/services" element={<Services />} />
+                <Route path="/solutions/:slug?" element={<Solutions />} />
                 <Route path="/work" element={<Work />} />
                 <Route path="/case-studies" element={<Navigate to="/work" replace />} />
                 <Route path="/about" element={<About />} />

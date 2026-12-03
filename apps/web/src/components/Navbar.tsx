@@ -64,7 +64,7 @@ export default function Navbar() {
                     <Logo />
                 </Link>
 
-                <nav className="hidden items-center gap-5 lg:flex xl:gap-7" data-testid="nav-desktop-links">
+                <nav className="hidden items-center gap-3 lg:flex xl:gap-5" data-testid="nav-desktop-links">
                     {SITE_LINKS.map((l) => (
                         <NavLink
                             key={l.key}
