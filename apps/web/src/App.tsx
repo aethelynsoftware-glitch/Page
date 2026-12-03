@@ -1,0 +1,112 @@
+import { Component, Suspense, lazy, useEffect, useRef } from "react";
+import type { ReactNode, RefObject } from "react";
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
+import { AnimatePresence, MotionConfig } from "framer-motion";
+import Lenis from "lenis";
+import "@/App.css";
+import { LanguageProvider } from "@/context/LanguageContext";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { Toaster } from "sonner";
+import Home from "@/pages/Home";
+const Services = lazy(() => import("@/pages/Services"));
+const Work = lazy(() => import("@/pages/Work"));
+const About = lazy(() => import("@/pages/About"));
+const Contact = lazy(() => import("@/pages/Contact"));
+
+class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
+    state: { error: Error | null } = { error: null };
+
+    static getDerivedStateFromError(error: Error) {
+        return { error };
+    }
+    render() {
+        if (this.state.error) {
+            return (
+                <div className="flex min-h-screen items-center justify-center bg-paper p-8" data-testid="error-boundary">
+                    <div className="max-w-md text-center">
+                        <p className="font-display text-2xl font-bold text-ink">Aethelyn Software</p>
+                        <p className="mt-3 text-sm text-slate-600">
+                            Something went wrong. / Algo salió mal.
+                        </p>
+                    </div>
+                </div>
+            );
+        }
+        return this.props.children;
+    }
+}
+
+function ScrollManager({ lenisRef }: { lenisRef: RefObject<Lenis | null> }) {
+    const { pathname } = useLocation();
+    useEffect(() => {
+        if (lenisRef.current) lenisRef.current.scrollTo(0, { immediate: true });
+        else window.scrollTo(0, 0);
+    }, [pathname, lenisRef]);
+    return null;
+}
+
+function AnimatedRoutes() {
+    const location = useLocation();
+    return (
+        <AnimatePresence mode="wait" initial={false}>
+            <Routes location={location} key={location.pathname}>
+                <Route path="/" element={<Home />} />
+                <Route path="/services" element={<Services />} />
+                <Route path="/work" element={<Work />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/contact" element={<Contact />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+        </AnimatePresence>
+    );
+}
+
+function Shell() {
+    const lenisRef = useRef<Lenis | null>(null);
+
+    useEffect(() => {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+        lenisRef.current = lenis;
+        let rafId: number;
+        const loop = (time: number) => {
+            lenis.raf(time);
+            rafId = requestAnimationFrame(loop);
+        };
+        rafId = requestAnimationFrame(loop);
+        return () => {
+            cancelAnimationFrame(rafId);
+            lenis.destroy();
+            lenisRef.current = null;
+        };
+    }, []);
+
+    return (
+        <div className="grain flex min-h-screen flex-col">
+            <ScrollManager lenisRef={lenisRef} />
+            <Navbar />
+            <div className="flex-1">
+                <Suspense fallback={null}>
+                    <AnimatedRoutes />
+                </Suspense>
+            </div>
+            <Footer />
+        </div>
+    );
+}
+
+export default function App() {
+    return (
+        <ErrorBoundary>
+            <LanguageProvider>
+                <MotionConfig reducedMotion="user">
+                    <BrowserRouter>
+                        <Shell />
+                    </BrowserRouter>
+                </MotionConfig>
+                <Toaster position="bottom-right" richColors />
+            </LanguageProvider>
+        </ErrorBoundary>
+    );
+}
