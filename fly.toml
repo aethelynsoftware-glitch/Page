@@ -13,6 +13,9 @@ kill_timeout = "15s"
 [deploy]
   release_command = "node apps/api/dist/db/migrate.js"
 
+[[vm]]
+  memory = "512mb"
+
 [http_service]
   internal_port = 8080
   force_https = true
