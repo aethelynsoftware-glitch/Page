@@ -14,9 +14,9 @@ function RoiCalculator() {
     const [rate, setRate] = useState(30);
     const [people, setPeople] = useState(3);
     const savings = hours * rate * 52 * people;
-    const fmt = new Intl.NumberFormat(lang === "es" ? "es-MX" : "en-US", {
+    const fmt = new Intl.NumberFormat(lang === "es" ? "es-BO" : "en-US", {
         style: "currency",
-        currency: "USD",
+        currency: "BOB",
         maximumFractionDigits: 0,
     });
 

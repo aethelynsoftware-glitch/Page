@@ -1,33 +1,30 @@
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Mail } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Logo from "@/components/Logo";
 import { useLang } from "@/context/LanguageContext";
-import { PlaceholderChip } from "@/components/bits";
 
 import { SITE_LINKS } from "@/config/navigation";
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL, whatsappLink } from "@/config/contact";
 
 export default function Footer() {
-    const { t } = useLang();
+    const { lang, t } = useLang();
+    const channels = [
+        { id: "email", label: t.contact.emailLabel, href: CONTACT_MAILTO, value: CONTACT_EMAIL },
+        { id: "phone", label: t.contact.phoneLabel, href: CONTACT_TEL, value: CONTACT_PHONE },
+        { id: "whatsapp", label: "WhatsApp", href: whatsappLink(lang), value: t.contact.whatsappLabel },
+    ];
     const year = new Date().getFullYear();
 
     return (
         <footer className="bg-ink text-slate-300" data-testid="site-footer">
             <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:px-10 lg:py-20">
-                <div className="lg:col-span-5">
+                <div className="lg:col-span-4">
                     <Logo dark />
                     <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">{t.footer.blurb}</p>
-                    <a
-                        href="mailto:aethelynsoftware@gmail.com"
-                        data-testid="footer-email-link"
-                        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-white transition-colors hover:text-blue-300"
-                    >
-                        <Mail className="h-4 w-4" aria-hidden="true" />
-                        aethelynsoftware@gmail.com
-                    </a>
                 </div>
 
                 <nav className="lg:col-span-2" aria-label={t.footer.navTitle} data-testid="footer-nav">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{t.footer.navTitle}</h3>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{t.footer.navTitle}</h3>
                     <ul className="mt-4 space-y-2.5 text-sm">
                         {SITE_LINKS.map(({ key, to }) => (
                             <li key={key}>
@@ -44,7 +41,7 @@ export default function Footer() {
                 </nav>
 
                 <div className="lg:col-span-3" data-testid="footer-services">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{t.footer.servicesTitle}</h3>
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{t.footer.servicesTitle}</h3>
                     <ul className="mt-4 space-y-2.5 text-sm">
                         {t.services.items.map(({ id, title }) => (
                             <li key={id}>
@@ -56,17 +53,13 @@ export default function Footer() {
                     </ul>
                 </div>
 
-                <div className="lg:col-span-2" data-testid="footer-contact">
-                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{t.footer.contactTitle}</h3>
+                <div className="lg:col-span-3" data-testid="footer-contact">
+                    <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{t.footer.contactTitle}</h3>
                     <ul className="mt-4 space-y-3 text-sm">
-                        {t.contact.channels.map((c) => (
-                            <li key={c.label}>
-                                <span className="block text-xs uppercase tracking-wider text-slate-500">{c.label}</span>
-                                {c.href ? (
-                                    <a href={c.href} className="transition-colors hover:text-white">{c.value}</a>
-                                ) : (
-                                    <PlaceholderChip>{c.value}</PlaceholderChip>
-                                )}
+                        {channels.map(({ id, label, href, value }) => (
+                            <li key={id}>
+                                <span className="block text-xs uppercase tracking-wider text-slate-400">{label}</span>
+                                <a href={href} data-testid={`footer-${id}-link`} className="break-words transition-colors hover:text-white">{value}</a>
                             </li>
                         ))}
                     </ul>
@@ -74,7 +67,7 @@ export default function Footer() {
             </div>
 
             <div className="border-t border-white/10">
-                <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-5 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-8 lg:px-10">
+                <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-5 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:px-8 lg:px-10">
                     <p data-testid="footer-copyright">
                         © {year} Aethelyn Software. {t.footer.rights}
                     </p>

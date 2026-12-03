@@ -43,8 +43,11 @@ Vite sirve el frontend en [localhost:5173](http://localhost:5173) y reenvía `/a
 | Método y ruta | Comportamiento |
 | --- | --- |
 | `GET /api/health` | Comprueba que el proceso HTTP responde. |
-| `GET /api/ready` | Devuelve `200` si puede consultar la tabla de consultas y `503` si la base o el esquema no están disponibles. |
+| `GET /api/ready` | Devuelve `200` si puede leer el portafolio y la tabla de consultas, o `503` si la base o el esquema no están disponibles. |
+| `GET /api/case-studies` | Lista las demostraciones bilingües del portafolio, agrupables por línea de servicio. La migración `002_case_studies.sql` carga los ejemplos iniciales. |
 | `POST /api/inquiries` | Acepta JSON con `name`, `email` y `message`. `company`, `service` y `budget` son opcionales. Devuelve `201` con el identificador de una consulta registrada. |
+
+El portafolio público está en `/work`. El enlace `/case-studies` también lleva al portafolio. Los registros iniciales son demostraciones de capacidades de Aethelyn.
 
 La API limita el formulario a diez intentos por dirección IP cada quince minutos por instancia. El sitio confirma el registro en pantalla. El contrato conserva el campo `confirmation_sent` con valor `false` porque esta implementación guarda la consulta sin enviar correo.
 
@@ -58,13 +61,14 @@ docker compose exec db psql -U aethelyn -d aethelyn \
 ## Verificación y despliegue
 
 ```sh
+npm run lint
 npm run typecheck
 npm test
 npm run build
 docker compose config --quiet
 ```
 
-La compilación web queda en `apps/web/dist`. El Dockerfile produce dos imágenes con los destinos `web` y `api`. En un despliegue, inyecta `DATABASE_URL` mediante el gestor de secretos, ejecuta `node apps/api/dist/db/migrate.js` con credenciales de migración y espera a que `/api/ready` responda antes de habilitar tráfico. La cuenta de la API requiere `SELECT` e `INSERT` en `inquiries`. Configura TLS en el punto de entrada y mantén PostgreSQL y la API en la red privada.
+La compilación web queda en `apps/web/dist`. El Dockerfile produce dos imágenes con los destinos `web` y `api`. En un despliegue, inyecta `DATABASE_URL` mediante el gestor de secretos, ejecuta `node apps/api/dist/db/migrate.js` con credenciales de migración y espera a que `/api/ready` responda antes de habilitar tráfico. La cuenta de la API requiere `SELECT` e `INSERT` en `inquiries` y `SELECT` en `case_studies`. Configura TLS en el punto de entrada y mantén PostgreSQL y la API en la red privada.
 
 La configuración de Nginx incluida se dirige a `api:3000` en la red de Compose y pasa una sola dirección de cliente a Express. Si usas otro ingreso, adapta el proxy y `TRUST_PROXY_HOPS` a la topología real. Con varias réplicas, aplica el límite compartido en el ingreso si necesitas mantener el mismo máximo por IP.
 

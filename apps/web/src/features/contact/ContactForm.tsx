@@ -3,6 +3,7 @@ import type { ChangeEvent, FormEvent } from "react";
 import { toast } from "sonner";
 import { INQUIRY_LIMITS, inquirySchema } from "@aethelyn/shared";
 import type { Inquiry } from "@aethelyn/shared";
+import { CONTACT_PHONE, CONTACT_TEL, whatsappLink } from "@/config/contact";
 import { useLang } from "@/context/LanguageContext";
 import { InquiryRequestError, submitInquiry } from "./submitInquiry";
 
@@ -10,11 +11,13 @@ const emptyForm: Required<Inquiry> = {
     name: "", email: "", company: "", service: "", budget: "", message: "",
 };
 
+const BUDGET_STATUSES = ["review", "defined", "discuss"] as const;
+
 type InquiryField = keyof Inquiry;
 type FieldErrors = Partial<Record<InquiryField, string>>;
 
 export function ContactForm() {
-    const { t } = useLang();
+    const { lang, t } = useLang();
     const c = t.contact;
     const f = c.form;
     const [values, setValues] = useState(emptyForm);
@@ -140,8 +143,8 @@ export function ContactForm() {
                             data-testid="contact-form-service-select"
                         >
                             <option value="">—</option>
-                            {f.serviceOptions.map((o) => (
-                                <option key={o} value={o}>{o}</option>
+                            {t.services.items.map(({ id, title }) => (
+                                <option key={id} value={id}>{title}</option>
                             ))}
                         </select>
                         {errors.service && <p id="cf-service-error" className="field-error" role="alert">{errors.service}</p>}
@@ -158,8 +161,8 @@ export function ContactForm() {
                             data-testid="contact-form-budget-select"
                         >
                             <option value="">—</option>
-                            {f.budgetOptions.map((o) => (
-                                <option key={o} value={o}>{o}</option>
+                            {BUDGET_STATUSES.map((status) => (
+                                <option key={status} value={status}>{f.budgetOptions[status]}</option>
                             ))}
                         </select>
                         {errors.budget && <p id="cf-budget-error" className="field-error" role="alert">{errors.budget}</p>}
@@ -193,6 +196,10 @@ export function ContactForm() {
             >
                 {sending ? f.sending : f.submit}
             </button>
+            <div className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm">
+                <a href={CONTACT_TEL} className="font-medium text-cobalt hover:underline">{CONTACT_PHONE}</a>
+                <a href={whatsappLink(lang)} className="font-medium text-cobalt hover:underline">{c.whatsappLabel}</a>
+            </div>
         </form>
     );
 }

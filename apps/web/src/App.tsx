@@ -7,6 +7,7 @@ import "@/App.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Toaster } from "sonner";
 import Home from "@/pages/Home";
 const Services = lazy(() => import("@/pages/Services"));
@@ -54,6 +55,7 @@ function AnimatedRoutes() {
                 <Route path="/" element={<Home />} />
                 <Route path="/services" element={<Services />} />
                 <Route path="/work" element={<Work />} />
+                <Route path="/case-studies" element={<Navigate to="/work" replace />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/contact" element={<Contact />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
@@ -92,6 +94,7 @@ function Shell() {
                 </Suspense>
             </div>
             <Footer />
+            <FloatingWhatsApp />
         </div>
     );
 }
@@ -105,7 +108,7 @@ export default function App() {
                         <Shell />
                     </BrowserRouter>
                 </MotionConfig>
-                <Toaster position="bottom-right" richColors />
+                <Toaster position="bottom-left" richColors />
             </LanguageProvider>
         </ErrorBoundary>
     );

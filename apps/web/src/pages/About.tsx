@@ -1,9 +1,7 @@
-import teamImage from "@/assets/images/team.webp";
-import skylightImage from "@/assets/images/skylight.webp";
-import { ShieldCheck, User } from "lucide-react";
+import { ShieldCheck } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
 import { MaskedLines, Page, Reveal } from "@/components/motion";
-import { Eyebrow, PlaceholderChip, SectionHead, usePageMeta } from "@/components/bits";
+import { Eyebrow, SectionHead, usePageMeta } from "@/components/bits";
 import CtaBanner from "@/components/CtaBanner";
 
 
@@ -53,59 +51,11 @@ export default function About() {
                 </div>
             </section>
 
-            {/* TEAM */}
-            <section className="bg-limestone/60" data-testid="team-section">
-                <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-                    <Reveal>
-                        <SectionHead eyebrow={a.teamEyebrow} title={a.teamTitle} lead={a.teamNote} />
-                    </Reveal>
-                    <div className="mt-12 grid gap-6 md:grid-cols-3">
-                        {a.team.map((member, i) => (
-                            <Reveal key={member.role} delay={i * 0.08}>
-                                <div className="h-full rounded-2xl border border-slate-200/90 bg-white p-8 text-center">
-                                    <span className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-limestone text-slate-400 ring-1 ring-line">
-                                        <User className="h-9 w-9" aria-hidden="true" />
-                                    </span>
-                                    <div className="mt-5">
-                                        <PlaceholderChip>{member.name}</PlaceholderChip>
-                                    </div>
-                                    <h3 className="mt-4 font-display text-lg font-semibold text-ink">{member.role}</h3>
-                                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{member.bio}</p>
-                                </div>
-                            </Reveal>
-                        ))}
-                    </div>
-                </div>
-            </section>
-
-            {/* CULTURE GALLERY */}
+            {/* DELIVERY */}
             <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28" data-testid="culture-section">
                 <Reveal>
                     <SectionHead eyebrow={a.cultureEyebrow} title={a.cultureTitle} />
                 </Reveal>
-                <div className="mt-12 grid gap-6 lg:grid-cols-12">
-                    {[
-                        { src: teamImage, caption: a.captions[0], span: "lg:col-span-7" },
-                        { src: skylightImage, caption: a.captions[1], span: "lg:col-span-5" },
-                    ].map((img, i) => (
-                        <Reveal key={img.src} delay={i * 0.08} className={img.span}>
-                            <figure>
-                                <div className="frame-notch overflow-hidden rounded-2xl border border-slate-200/90">
-                                    <img
-                                        src={img.src}
-                                        alt={img.caption}
-                                        loading="lazy"
-                                        className="h-64 w-full object-cover sm:h-80"
-                                    />
-                                </div>
-                                <figcaption className="mt-3 font-mono text-xs uppercase tracking-[0.14em] text-slate-500">
-                                    {img.caption}
-                                </figcaption>
-                            </figure>
-                        </Reveal>
-                    ))}
-                </div>
-
                 {/* COMMITMENTS */}
                 <Reveal delay={0.1}>
                     <div className="soft-card mt-14 p-8 lg:p-10" data-testid="commitments-card">

@@ -1,86 +1,55 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { CASE_STUDY_BRANCHES } from "@aethelyn/shared";
+import type { CaseStudy } from "@aethelyn/shared";
+import { Check } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
 import { MaskedLines, Page, Reveal } from "@/components/motion";
-import { Eyebrow, PlaceholderChip, usePageMeta } from "@/components/bits";
+import { Eyebrow, usePageMeta } from "@/components/bits";
 import CtaBanner from "@/components/CtaBanner";
-import { CASE_STUDIES } from "@/data/caseStudies";
-import type { CaseStudy } from "@/data/caseStudies";
+import { loadCaseStudies } from "@/features/caseStudies/loadCaseStudies";
 
-const FILTERS = ["all", "dashboards", "automation", "mobile"] as const;
+const FILTERS = ["all", ...CASE_STUDY_BRANCHES] as const;
+
+type PortfolioState =
+    | { status: "loading" }
+    | { status: "loaded"; cases: CaseStudy[] }
+    | { status: "error" };
 
 function CaseDetail({ study }: { study: CaseStudy }) {
     const { lang, t } = useLang();
     const w = t.work;
+
     return (
         <Reveal>
-            <article
-                className="border-t border-line py-12 first:border-t-0 lg:py-14"
-                data-testid={`case-study-${study.id}`}
-            >
-                <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-                    <div className="lg:col-span-7">
-                        <div className="frame-notch overflow-hidden rounded-2xl border border-slate-200/90">
-                            <img
-                                src={study.image}
-                                alt={study.title[lang]}
-                                loading="lazy"
-                                className="h-60 w-full object-cover sm:h-72 lg:h-[360px]"
-                            />
-                        </div>
-                        <div className="mt-6 flex flex-wrap gap-2">
-                            {study.tags.map((tag) => (
-                                <span
-                                    key={tag}
-                                    className="rounded-full border border-line bg-white px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-slate-600"
-                                >
-                                    {tag}
-                                </span>
-                            ))}
-                        </div>
-                    </div>
-
-                    <div className="flex flex-col lg:col-span-5">
-                        <PlaceholderChip>{study.client}</PlaceholderChip>
-                        <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                            {study.title[lang]}
-                        </h2>
-                        <dl className="mt-4 space-y-1.5 font-mono text-xs uppercase tracking-[0.14em] text-slate-500">
-                            <div className="flex gap-2">
-                                <dt>{w.industryLabel}:</dt>
-                                <dd className="text-slate-600">{study.industry[lang]}</dd>
-                            </div>
-                            <div className="flex gap-2">
-                                <dt>{w.timeframeLabel}:</dt>
-                                <dd className="text-slate-600">{study.timeframe[lang]}</dd>
-                            </div>
-                        </dl>
-
-                        <div className="mt-6 space-y-5">
-                            <div>
-                                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-cobalt">{w.problemLabel}</h3>
-                                <p className="mt-2 text-sm leading-relaxed text-slate-600">{study.problem[lang]}</p>
-                            </div>
-                            <div>
-                                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-cobalt">{w.solutionLabel}</h3>
-                                <p className="mt-2 text-sm leading-relaxed text-slate-600">{study.solution[lang]}</p>
-                            </div>
-                        </div>
-
-                        <div className="mt-8">
-                            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500">{w.resultsLabel}</h3>
-                            <div className="mt-4 grid grid-cols-3 gap-4">
-                                {study.metrics.map((m) => (
-                                    <div key={m.label[lang]}>
-                                        <p className="font-display text-2xl font-extrabold tracking-tight text-cobalt sm:text-3xl">
-                                            {m.value}
-                                        </p>
-                                        <p className="mt-1 text-xs leading-snug text-slate-600">{m.label[lang]}</p>
-                                    </div>
-                                ))}
-                            </div>
-                        </div>
-                    </div>
+            <article className="soft-card p-7 sm:p-9" data-testid={`case-study-${study.id}`}>
+                <div className="flex flex-wrap items-center gap-2.5">
+                    <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-cobalt">{w.demoLabel}</span>
+                    <span className="text-xs font-medium text-slate-600">{study.sector[lang]} · Aethelyn {w.categories[study.branch]}</span>
                 </div>
+                <h2 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                    {study.title[lang]}
+                </h2>
+
+                <dl className="mt-6 space-y-5">
+                    <div>
+                        <dt className="text-sm font-semibold text-ink">{w.problemLabel}</dt>
+                        <dd className="mt-1.5 text-sm leading-relaxed text-slate-600">{study.challenge[lang]}</dd>
+                    </div>
+                    <div>
+                        <dt className="text-sm font-semibold text-ink">{w.solutionLabel}</dt>
+                        <dd className="mt-1.5 text-sm leading-relaxed text-slate-600">{study.approach[lang]}</dd>
+                    </div>
+                </dl>
+
+                <h3 className="mt-6 border-t border-line pt-5 text-sm font-semibold text-ink">{w.featuresLabel}</h3>
+                <ul className="mt-3 space-y-2 text-sm text-slate-600">
+                    {study.features.map((feature) => (
+                        <li key={feature[lang]} className="flex items-start gap-2">
+                            <Check className="mt-0.5 size-4 shrink-0 text-cobalt" aria-hidden="true" />
+                            {feature[lang]}
+                        </li>
+                    ))}
+                </ul>
             </article>
         </Reveal>
     );
@@ -91,7 +60,33 @@ export default function Work() {
     usePageMeta(t.meta.work);
     const w = t.work;
     const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
-    const visible = CASE_STUDIES.filter((s) => filter === "all" || s.category === filter);
+    const [portfolio, setPortfolio] = useState<PortfolioState>({ status: "loading" });
+    const [attempt, setAttempt] = useState(0);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        const timeout = window.setTimeout(() => {
+            controller.abort();
+            setPortfolio({ status: "error" });
+        }, 12_000);
+        void loadCaseStudies(controller.signal).then(
+            (cases) => {
+                if (!controller.signal.aborted) setPortfolio({ status: "loaded", cases });
+            },
+            () => {
+                if (!controller.signal.aborted) setPortfolio({ status: "error" });
+            },
+        ).finally(() => window.clearTimeout(timeout));
+        return () => {
+            window.clearTimeout(timeout);
+            controller.abort();
+        };
+    }, [attempt]);
+
+    const visible =
+        portfolio.status === "loaded"
+            ? portfolio.cases.filter((study) => filter === "all" || study.branch === filter)
+            : [];
 
     return (
         <Page testid="work-page">
@@ -108,37 +103,52 @@ export default function Work() {
                         className="mt-5 max-w-4xl font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl"
                     />
                     <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">{w.lead}</p>
-                    <div className="mt-10 flex flex-wrap items-center gap-2" role="tablist" aria-label={w.filterLabel} data-testid="work-filters">
-                        {FILTERS.map((f) => (
+                    <div className="mt-10 flex flex-wrap items-center gap-2" role="group" aria-label={w.filterLabel} data-testid="work-filters">
+                        {FILTERS.map((branch) => (
                             <button
-                                key={f}
+                                key={branch}
                                 type="button"
-                                role="tab"
-                                aria-selected={filter === f}
-                                onClick={() => setFilter(f)}
-                                data-testid={`work-filter-${f}-btn`}
-                                className={`rounded-full border px-4 py-2 text-sm font-medium transition-all duration-200 ${
-                                    filter === f
+                                aria-pressed={filter === branch}
+                                onClick={() => setFilter(branch)}
+                                data-testid={`work-filter-${branch}-btn`}
+                                className={`rounded-full border px-4 py-2 text-sm font-medium transition-colors duration-200 ${
+                                    filter === branch
                                         ? "border-ink bg-ink text-white"
                                         : "border-line bg-white text-slate-600 hover:border-slate-300 hover:text-ink"
                                 }`}
                             >
-                                {w.categories[f]}
+                                {w.categories[branch]}
                             </button>
                         ))}
                     </div>
                 </div>
             </section>
 
-            <section className="border-t border-line bg-limestone/50" data-testid="work-list-section">
+            <section className="border-t border-line bg-limestone/50" data-testid="work-list-section" aria-busy={portfolio.status === "loading"}>
                 <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8 lg:px-10 lg:py-24">
-                    {visible.length === 0 ? (
-                        <div className="soft-card p-10 text-center" data-testid="work-empty-state">
-                            <p className="text-slate-600">{w.emptyState}</p>
+                    {portfolio.status === "loading" && <p role="status" className="text-slate-600">{w.loading}</p>}
+                    {portfolio.status === "error" && (
+                        <div className="soft-card p-10 text-center">
+                            <p role="alert" className="text-slate-600">{w.loadingError}</p>
+                            <button
+                                type="button"
+                                className="btn-secondary mt-4"
+                                onClick={() => {
+                                    setPortfolio({ status: "loading" });
+                                    setAttempt((previous) => previous + 1);
+                                }}
+                            >
+                                {w.retry}
+                            </button>
                         </div>
-                    ) : (
-                        visible.map((study) => <CaseDetail key={study.id} study={study} />)
                     )}
+                    {portfolio.status === "loaded" && (visible.length === 0 ? (
+                        <p role="status" className="soft-card p-10 text-center text-slate-600" data-testid="work-empty-state">{w.emptyState}</p>
+                    ) : (
+                        <div className="grid gap-6 lg:grid-cols-2">
+                            {visible.map((study) => <CaseDetail key={study.id} study={study} />)}
+                        </div>
+                    ))}
                 </div>
             </section>
 

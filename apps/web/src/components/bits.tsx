@@ -1,11 +1,17 @@
 import { useEffect } from "react";
 import type { ReactNode } from "react";
-import { ArrowUpRight } from "lucide-react";
+import { useLang } from "@/context/LanguageContext";
 
-export function usePageMeta(title: string) {
+export function usePageMeta({ title, description }: { title: string; description: string }) {
+    const { lang } = useLang();
+
     useEffect(() => {
         document.title = title;
-    }, [title]);
+        document.querySelector('meta[name="description"]')?.setAttribute("content", description);
+        document.querySelector('meta[property="og:title"]')?.setAttribute("content", title);
+        document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
+        document.querySelector('meta[property="og:locale"]')?.setAttribute("content", lang === "es" ? "es_BO" : "en_US");
+    }, [title, description, lang]);
 }
 
 export function Eyebrow({ children, light = false }: { children: ReactNode; light?: boolean }) {
@@ -38,14 +44,5 @@ export function SectionHead({ eyebrow, title, lead, light = false, align = "left
             </h2>
             {lead && <p className={`mt-4 text-base sm:text-lg leading-relaxed ${light ? "text-slate-300" : "text-slate-600"}`}>{lead}</p>}
         </div>
-    );
-}
-
-export function PlaceholderChip({ children }: { children: ReactNode }) {
-    return (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 font-mono text-[11px] uppercase tracking-wider text-amber-900">
-            <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
-            {children}
-        </span>
     );
 }

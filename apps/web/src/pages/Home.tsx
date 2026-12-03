@@ -1,5 +1,4 @@
 import homeHeroImage from "@/assets/images/home-hero.webp";
-import dashboardImage from "@/assets/images/dashboard.webp";
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
@@ -7,22 +6,18 @@ import {
     ArrowUpRight,
     Check,
     Clock,
-    Compass,
-    Gauge,
     Globe,
-    Smartphone,
+    Store,
     Workflow,
 } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
 import { MaskedLines, Page, Parallax, Reveal } from "@/components/motion";
-import { PlaceholderChip, SectionHead, usePageMeta } from "@/components/bits";
+import { SectionHead, usePageMeta } from "@/components/bits";
 import Marquee from "@/components/Marquee";
 import CtaBanner from "@/components/CtaBanner";
-import { CASE_STUDIES } from "@/data/caseStudies";
-import type { CaseStudy } from "@/data/caseStudies";
 import type { translations } from "@/data/translations";
 
-const ICONS = { gauge: Gauge, globe: Globe, smartphone: Smartphone, workflow: Workflow, compass: Compass };
+const ICONS = { globe: Globe, store: Store, workflow: Workflow };
 
 
 const fade = (delay: number) => ({
@@ -35,10 +30,9 @@ interface ServiceCardProps {
     svc: (typeof translations)[keyof typeof translations]["services"]["items"][number];
     className?: string;
     dark?: boolean;
-    withImage?: boolean;
 }
 
-function ServiceCard({ svc, className = "", dark = false, withImage = false }: ServiceCardProps) {
+function ServiceCard({ svc, className = "", dark = false }: ServiceCardProps) {
     const Icon = ICONS[svc.icon];
     return (
         <Link
@@ -71,16 +65,6 @@ function ServiceCard({ svc, className = "", dark = false, withImage = false }: S
                     </li>
                 ))}
             </ul>
-            {withImage && (
-                <div className="mt-8 overflow-hidden rounded-xl border border-slate-200/80">
-                    <img
-                        src={dashboardImage}
-                        alt={svc.title}
-                        loading="lazy"
-                        className="h-44 w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                    />
-                </div>
-            )}
             <ArrowUpRight
                 className={`absolute right-6 top-6 h-5 w-5 opacity-0 transition-all duration-300 group-hover:opacity-100 ${
                     dark ? "text-blue-300" : "text-cobalt"
@@ -88,50 +72,6 @@ function ServiceCard({ svc, className = "", dark = false, withImage = false }: S
                 aria-hidden="true"
             />
         </Link>
-    );
-}
-
-function HomeCaseCard({ study, index }: { study: CaseStudy; index: number }) {
-    const { lang, t } = useLang();
-    return (
-        <Reveal delay={index * 0.08}>
-            <article
-                className="grid gap-6 border-t border-line py-10 lg:grid-cols-12 lg:gap-10"
-                data-testid={`home-case-card-${study.id}`}
-            >
-                <div className="lg:col-span-7">
-                    <div className="frame-notch overflow-hidden rounded-2xl border border-slate-200/90">
-                        <img
-                            src={study.image}
-                            alt={study.title[lang]}
-                            loading="lazy"
-                            className="h-60 w-full object-cover sm:h-72 lg:h-80"
-                        />
-                    </div>
-                </div>
-                <div className="flex flex-col justify-center lg:col-span-5">
-                    <PlaceholderChip>{study.client}</PlaceholderChip>
-                    <h3 className="mt-4 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
-                        {study.title[lang]}
-                    </h3>
-                    <p className="mt-2 font-mono text-xs uppercase tracking-[0.18em] text-slate-500">{study.industry[lang]}</p>
-                    <div className="mt-6">
-                        <p className="font-display text-3xl font-extrabold tracking-tight text-cobalt sm:text-4xl">
-                            {study.metrics[0].value}
-                        </p>
-                        <p className="mt-1 text-sm text-slate-600">{study.metrics[0].label[lang]}</p>
-                    </div>
-                    <Link
-                        to="/work"
-                        data-testid={`home-case-link-${study.id}`}
-                        className="mt-7 inline-flex w-fit items-center gap-2 text-sm font-semibold text-ink underline decoration-cobalt decoration-2 underline-offset-4 transition-colors hover:text-cobalt"
-                    >
-                        {t.home.workCta}
-                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                </div>
-            </article>
-        </Reveal>
     );
 }
 
@@ -217,8 +157,8 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* PROOF BAR */}
-            <section className="border-y border-line bg-white" data-testid="proof-bar">
+            {/* SERVICE OUTCOMES */}
+            <section className="border-y border-line bg-white" data-testid="service-outcomes">
                 <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:grid-cols-3 sm:px-8 lg:px-10">
                     {h.proof.map((item, i) => (
                         <Reveal key={item.title} delay={i * 0.08} className="border-l-2 border-cobalt pl-4">
@@ -237,18 +177,16 @@ export default function Home() {
                 <Reveal>
                     <SectionHead eyebrow={h.servicesEyebrow} title={h.servicesTitle} lead={h.servicesLead} />
                 </Reveal>
-                <div className="mt-12 grid gap-5 md:grid-cols-12 lg:gap-6">
+                <div className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
                     {t.services.items.map((svc, i) => (
                         <Reveal
                             key={svc.id}
                             delay={i * 0.06}
-                            className={i === 0 ? "md:col-span-8" : "md:col-span-4"}
                         >
                             <ServiceCard
                                 svc={svc}
                                 className="h-full"
-                                dark={svc.id === "consulting"}
-                                withImage={svc.id === "dashboards"}
+                                dark={svc.id === "custom"}
                             />
                         </Reveal>
                     ))}
@@ -261,11 +199,10 @@ export default function Home() {
                     <Reveal>
                         <SectionHead eyebrow={h.workEyebrow} title={h.workTitle} lead={h.workLead} />
                     </Reveal>
-                    <div className="mt-4">
-                        {CASE_STUDIES.slice(0, 3).map((study, i) => (
-                            <HomeCaseCard key={study.id} study={study} index={i} />
-                        ))}
-                    </div>
+                    <Link to="/work" data-testid="home-portfolio-link" className="btn-secondary mt-7">
+                        {h.workCta}
+                        <ArrowRight className="size-4" aria-hidden="true" />
+                    </Link>
                 </div>
             </section>
 
@@ -286,33 +223,6 @@ export default function Home() {
                             </div>
                         </Reveal>
                     ))}
-                </div>
-            </section>
-
-            {/* TESTIMONIALS */}
-            <section className="border-t border-line bg-white" data-testid="testimonials-section">
-                <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-                    <Reveal>
-                        <SectionHead eyebrow={h.testimonialsEyebrow} title={h.testimonialsTitle} lead={h.testimonialsNote} />
-                    </Reveal>
-                    <div className="mt-12 grid gap-6 md:grid-cols-2">
-                        {h.testimonials.map((tst, i) => (
-                            <Reveal key={i} delay={i * 0.08}>
-                                <figure className="soft-card flex h-full flex-col justify-between p-8">
-                                    <div>
-                                        <PlaceholderChip>{t.common.placeholder}</PlaceholderChip>
-                                        <blockquote className="mt-5 font-display text-lg font-medium leading-relaxed text-ink sm:text-xl">
-                                            “{tst.quote}”
-                                        </blockquote>
-                                    </div>
-                                    <figcaption className="mt-6 border-t border-line pt-4">
-                                        <p className="font-mono text-sm font-semibold text-ink">{tst.author}</p>
-                                        <p className="text-sm text-slate-500">{tst.role}</p>
-                                    </figcaption>
-                                </figure>
-                            </Reveal>
-                        ))}
-                    </div>
                 </div>
             </section>
 

@@ -1,5 +1,5 @@
 import { ContactForm } from "@/features/contact/ContactForm";
-import { Clock, Mail } from "lucide-react";
+import { Mail, MessageCircle, Phone } from "lucide-react";
 import {
     Accordion,
     AccordionContent,
@@ -8,31 +8,31 @@ import {
 } from "@/components/ui/accordion";
 import { useLang } from "@/context/LanguageContext";
 import { MaskedLines, Page, Reveal } from "@/components/motion";
-import { Eyebrow, PlaceholderChip, usePageMeta } from "@/components/bits";
+import { Eyebrow, usePageMeta } from "@/components/bits";
+import { CONTACT_EMAIL, CONTACT_MAILTO, CONTACT_PHONE, CONTACT_TEL, whatsappLink } from "@/config/contact";
 
 function ChannelList() {
-    const { t } = useLang();
+    const { lang, t } = useLang();
+    const c = t.contact;
+    const channels = [
+        { id: "email", label: c.emailLabel, href: CONTACT_MAILTO, text: CONTACT_EMAIL, icon: Mail },
+        { id: "phone", label: c.phoneLabel, href: CONTACT_TEL, text: CONTACT_PHONE, icon: Phone },
+        { id: "whatsapp", label: "WhatsApp", href: whatsappLink(lang), text: c.whatsappLabel, icon: MessageCircle },
+    ];
+
     return (
         <ul className="mt-6 space-y-4" data-testid="contact-channels">
-            {t.contact.channels.map((c) => (
-                <li key={c.label} className="rounded-2xl border border-slate-200/90 bg-white p-5">
-                    <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-slate-500">{c.label}</p>
-                    {c.href ? (
-                        <a
-                            href={c.href}
-                            data-testid={`contact-channel-${c.label.toLowerCase()}-link`}
-                            className="mt-1.5 inline-flex items-center gap-2 text-base font-medium text-ink transition-colors hover:text-cobalt"
-                        >
-                            {c.label.toLowerCase() === "correo" || c.label.toLowerCase() === "email" ? (
-                                <Mail className="h-4 w-4 text-cobalt" aria-hidden="true" />
-                            ) : null}
-                            {c.value}
-                        </a>
-                    ) : (
-                        <span className="mt-2 block">
-                            <PlaceholderChip>{c.value}</PlaceholderChip>
-                        </span>
-                    )}
+            {channels.map(({ id, label, href, text, icon: Icon }) => (
+                <li key={id} className="rounded-2xl border border-slate-200/90 bg-white p-5">
+                    <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-600">{label}</p>
+                    <a
+                        href={href}
+                        data-testid={`contact-channel-${id}-link`}
+                        className="mt-1.5 inline-flex max-w-full items-center gap-2 text-base font-medium text-ink transition-colors hover:text-cobalt [overflow-wrap:anywhere]"
+                    >
+                        <Icon className="size-4 shrink-0 text-cobalt" aria-hidden="true" />
+                        {text}
+                    </a>
                 </li>
             ))}
         </ul>
@@ -59,13 +59,6 @@ export default function Contact() {
                         className="mt-5 font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl"
                     />
                     <p className="mt-6 max-w-2xl text-lg leading-relaxed text-slate-600 sm:text-xl">{c.lead}</p>
-                    <span
-                        className="mt-7 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-cobalt"
-                        data-testid="contact-sla-badge"
-                    >
-                        <Clock className="h-4 w-4" aria-hidden="true" />
-                        {c.slaBadge}
-                    </span>
                 </div>
             </section>
 
