@@ -1,10 +1,16 @@
 import { once } from "node:events";
+import { createServer } from "node:http";
 import { createApplication } from "./application.js";
 
 const { app, config, pool } = createApplication();
 
-const server = app.listen(config.API_PORT, config.API_HOST);
+const server = createServer({
+    headersTimeout: 10_000,
+    requestTimeout: 30_000,
+    connectionsCheckingInterval: 5_000,
+}, app);
 try {
+    server.listen(config.API_PORT, config.API_HOST);
     await once(server, "listening");
 } catch (error) {
     await pool.end();
