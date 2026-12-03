@@ -1,5 +1,6 @@
 import { createAdminAuth } from "./admin/auth.js";
 import { readAdminConfig } from "./admin/config.js";
+import { createAdminRouter } from "./admin/routes.js";
 import { createApp } from "./createApp.js";
 import { readServerConfig } from "./config.js";
 import { createPool } from "./db/pool.js";
@@ -10,6 +11,7 @@ export function createApplication(env: NodeJS.ProcessEnv = process.env) {
     const config = readServerConfig(env);
     const adminConfig = readAdminConfig(env);
     const pool = createPool(config.DATABASE_URL);
+    const adminAuth = adminConfig && createAdminAuth(pool, adminConfig);
     const app = createApp({
         inquiries: postgresInquiries(pool),
         caseStudies: postgresCaseStudies(pool),
@@ -25,7 +27,8 @@ export function createApplication(env: NodeJS.ProcessEnv = process.env) {
         },
         trustProxyHops: config.TRUST_PROXY_HOPS,
         corsOrigin: config.CORS_ORIGIN,
-        adminAuth: adminConfig && createAdminAuth(pool, adminConfig),
+        adminAuth,
+        adminRouter: adminConfig && adminAuth && createAdminRouter(pool, adminAuth, adminConfig),
     });
 
     return { app, config, pool };

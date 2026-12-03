@@ -7,7 +7,7 @@ import { z } from "zod";
 import type { AdminConfig } from "./config.js";
 import { BCRYPT_COST, decryptTotp, emailSchema, keyedHash, matchingTotpStep, passwordSchema } from "./crypto.js";
 import {
-    auditIp, clearSessionCookies, csrfToken, getRequestIp, hasCsrf, isAllowedOrigin, isMutation,
+    auditIp, clearSessionCookies, csrfToken, getClientIp, hasCsrf, isAllowedOrigin, isMutation,
     readRefreshToken, readSession, refreshHash, setSessionCookies,
 } from "./request.js";
 import {
@@ -75,7 +75,7 @@ export function createAdminAuth(pool: Pool, config: AdminConfig) {
             return;
         }
         const { email, password, totpCode } = body.data;
-        const ip = getRequestIp(config, request);
+        const ip = getClientIp(request, config);
         const ipHash = auditIp(config, request);
         const ipKey = keyedHash(config.AUDIT_IP_HMAC_SECRET, "admin-login-ip", ip);
         const ipRetry = await reserveIpAttempt(pool, ipKey);

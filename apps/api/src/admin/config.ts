@@ -6,6 +6,7 @@ const authConfig = z.object({
     JWT_SECRET: secret,
     JWT_REFRESH_SECRET: secret,
     AUDIT_IP_HMAC_SECRET: secret,
+    ADMIN_PROXY_SECRET: secret.optional(),
     TOTP_ENCRYPTION_KEY: z.string().regex(/^[\da-fA-F]{64}$/).optional(),
     ADMIN_TRUST_PROXY: z.enum(["fly", "development"]).optional(),
 });
@@ -28,7 +29,9 @@ export function readAdminConfig(env: NodeJS.ProcessEnv) {
         throw new Error("ADMIN_ORIGIN must be an exact HTTPS origin or a development loopback HTTP origin");
     }
 
-    if (new Set([config.JWT_SECRET, config.JWT_REFRESH_SECRET, config.AUDIT_IP_HMAC_SECRET]).size !== 3) {
+    const secrets = [config.JWT_SECRET, config.JWT_REFRESH_SECRET, config.AUDIT_IP_HMAC_SECRET];
+    if (config.ADMIN_PROXY_SECRET) secrets.push(config.ADMIN_PROXY_SECRET);
+    if (new Set(secrets).size !== secrets.length) {
         throw new Error("Administrator signing and auditing secrets must be distinct");
     }
     if (production && config.ADMIN_TRUST_PROXY === "development") {

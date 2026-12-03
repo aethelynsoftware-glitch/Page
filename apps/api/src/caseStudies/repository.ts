@@ -12,6 +12,7 @@ export function postgresCaseStudies(pool: Pool): CaseStudyRepository {
             const { rows } = await pool.query(`
                 SELECT id, branch, title, sector, challenge, approach, features
                 FROM case_studies
+                WHERE is_published = true
                 ORDER BY display_order, id
             `);
             return caseStudiesResponseSchema.parse({ cases: rows }).cases;

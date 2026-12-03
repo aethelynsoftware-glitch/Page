@@ -1,7 +1,7 @@
 import { CASE_STUDIES_PATH, INQUIRIES_PATH, inquirySchema } from "@aethelyn/shared";
 import type { InquiryResponse } from "@aethelyn/shared";
 import express from "express";
-import type { ErrorRequestHandler } from "express";
+import type { ErrorRequestHandler, Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
 import type { createAdminAuth } from "./admin/auth.js";
@@ -15,6 +15,7 @@ interface AppDependencies {
     trustProxyHops?: number;
     corsOrigin?: string;
     adminAuth?: ReturnType<typeof createAdminAuth>;
+    adminRouter?: Router;
 }
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
@@ -44,7 +45,7 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     response.status(500).json({ error: "internal_error" });
 };
 
-export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0, corsOrigin, adminAuth }: AppDependencies) {
+export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0, corsOrigin, adminAuth, adminRouter }: AppDependencies) {
     const app = express();
     app.disable("x-powered-by");
     app.set("trust proxy", trustProxyHops || false);
@@ -67,6 +68,7 @@ export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHo
     });
 
     if (adminAuth) app.use("/api/auth", adminAuth.router);
+    if (adminRouter) app.use("/api/admin", adminRouter);
 
     app.get("/api/health", (_request, response) => {
         response.json({ status: "ok" });

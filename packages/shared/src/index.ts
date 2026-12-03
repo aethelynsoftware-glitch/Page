@@ -1,4 +1,5 @@
 import { z } from "./validation.js";
+import { internationalPhoneSchema } from "./admin.js";
 
 export const INQUIRIES_PATH = "/api/inquiries";
 
@@ -23,6 +24,7 @@ export const inquirySchema = z.strictObject({
     service: text().max(INQUIRY_LIMITS.service).optional(),
     budget: text().max(INQUIRY_LIMITS.budget).optional(),
     message: text().min(10).max(INQUIRY_LIMITS.message),
+    phone: internationalPhoneSchema.optional(),
 });
 
 export const inquiryResponseSchema = z.object({
@@ -35,3 +37,4 @@ export type InquiryResponse = z.infer<typeof inquiryResponseSchema>;
 
 export { CASE_STUDIES_PATH, CASE_STUDY_BRANCHES, caseStudiesResponseSchema } from "./caseStudies.js";
 export type { CaseStudy } from "./caseStudies.js";
+export * from "./admin.js";

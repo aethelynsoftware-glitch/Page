@@ -7,13 +7,15 @@ import { CONTACT_PHONE, CONTACT_TEL, whatsappLink } from "@/config/contact";
 import { useLang } from "@/context/LanguageContext";
 import { InquiryRequestError, submitInquiry } from "./submitInquiry";
 
-const emptyForm: Required<Inquiry> = {
+type ContactFields = Required<Omit<Inquiry, "phone">>;
+
+const emptyForm: ContactFields = {
     name: "", email: "", company: "", service: "", budget: "", message: "",
 };
 
 const BUDGET_STATUSES = ["review", "defined", "discuss"] as const;
 
-type InquiryField = keyof Inquiry;
+type InquiryField = keyof ContactFields;
 type FieldErrors = Partial<Record<InquiryField, string>>;
 
 export function ContactForm() {

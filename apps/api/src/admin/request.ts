@@ -66,19 +66,37 @@ function normalizeIp(value: string | undefined) {
     return [first >> 8, first & 255, last >> 8, last & 255].join(".");
 }
 
-export function getRequestIp(config: AdminConfig, request: Request) {
+function readForwardedIp(request: Request) {
+    const vercelIp = request.get("X-Vercel-Forwarded-For")?.trim();
+    if (normalizeIp(vercelIp)) return vercelIp;
+    return request.get("X-Forwarded-For")?.split(",").map((ip) => ip.trim()).find((ip) => normalizeIp(ip));
+}
+
+function verifiedForwardedIp(config: AdminConfig, request: Request) {
+    const timestamp = request.get("X-Aethelyn-Proxy-Time");
+    const signature = request.get("X-Aethelyn-Proxy-Proof");
+    if (!config.ADMIN_PROXY_SECRET || !timestamp || !/^\d{10}$/.test(timestamp) || !signature) return undefined;
+    if (Math.abs(Math.floor(Date.now() / 1000) - Number(timestamp)) > 60) return undefined;
+    const forwarded = readForwardedIp(request);
+    if (!forwarded) return undefined;
+    const expected = keyedHash(config.ADMIN_PROXY_SECRET, "vercel-client-ip", `${timestamp}\n${forwarded}`);
+    return equalSecret(signature, expected) ? normalizeIp(forwarded) : undefined;
+}
+
+export function getClientIp(request: Request, config: AdminConfig) {
+    const socketIp = normalizeIp(request.socket.remoteAddress) ?? "unknown";
     if (config.proxy === "fly") {
-        return normalizeIp(request.get("Fly-Client-IP")) ?? normalizeIp(request.socket.remoteAddress) ?? "unknown";
+        const flyIp = normalizeIp(request.get("Fly-Client-IP"));
+        const flyEdge = flyIp || request.get("Fly-Request-Id");
+        // Fly identifies its immediate peer. Vercel signs the original IP separately.
+        return (flyEdge ? verifiedForwardedIp(config, request) : undefined) ?? flyIp ?? socketIp;
     }
-    if (config.proxy === "development") {
-        const forwarded = request.get("X-Forwarded-For")?.split(",").at(-1);
-        return normalizeIp(forwarded) ?? normalizeIp(request.socket.remoteAddress) ?? "unknown";
-    }
-    return normalizeIp(request.socket.remoteAddress) ?? "unknown";
+    if (config.proxy === "development") return normalizeIp(readForwardedIp(request)) ?? socketIp;
+    return socketIp;
 }
 
 export function auditIp(config: AdminConfig, request: Request) {
-    return keyedHash(config.AUDIT_IP_HMAC_SECRET, "admin-audit-ip", getRequestIp(config, request));
+    return keyedHash(config.AUDIT_IP_HMAC_SECRET, "admin-audit-ip", getClientIp(request, config));
 }
 
 export async function setSessionCookies(config: AdminConfig, response: Response, session: AdminSession, refresh: string) {
