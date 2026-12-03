@@ -15,6 +15,7 @@ export default defineConfig(({ mode }) => {
         server: { proxy },
         preview: { proxy },
         build: {
+            assetsInlineLimit: 0,
             rollupOptions: {
                 output: {
                     manualChunks(id) {

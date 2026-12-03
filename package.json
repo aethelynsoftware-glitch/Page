@@ -17,7 +17,9 @@
     "typecheck": "npm run build -w @aethelyn/shared && npm run typecheck -w @aethelyn/api && npm run typecheck -w @aethelyn/web",
     "test": "npm run build -w @aethelyn/shared && npm run build -w @aethelyn/api && npm test -w @aethelyn/api",
     "db:migrate": "npm run build -w @aethelyn/shared && npm run build -w @aethelyn/api && npm run migrate -w @aethelyn/api",
-    "start": "npm run start -w @aethelyn/api"
+    "start": "npm run start -w @aethelyn/api",
+    "dev": "npm run dev:web",
+    "preview": "npm run preview -w @aethelyn/web"
   },
   "devDependencies": {
     "typescript": "^5.9.3"

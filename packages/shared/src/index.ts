@@ -1,5 +1,8 @@
 import { z } from "zod";
 
+// These schemas also run in browsers that prohibit dynamic code evaluation.
+z.config({ jitless: true });
+
 export const INQUIRIES_PATH = "/api/inquiries";
 
 export const INQUIRY_LIMITS = {

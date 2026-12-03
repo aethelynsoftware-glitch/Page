@@ -1,36 +1,71 @@
 # Aethelyn Software
 
-Copia del frontend publicado en [la vista previa de Emergent](https://aethelyn-services--45uex93t.preview.emergentagent.com/).
+Sitio corporativo bilingüe con cinco rutas públicas y un formulario de contacto que guarda las consultas en PostgreSQL.
 
-| Página | Ruta | Código fuente |
-| --- | --- | --- |
-| Inicio | `/` | `src/pages/Home.jsx` |
-| Servicios | `/services` | `src/pages/Services.jsx` |
-| Casos de estudio | `/work` | `src/pages/Work.jsx` |
-| Nosotros | `/about` | `src/pages/About.jsx` |
-| Contacto | `/contact` | `src/pages/Contact.jsx` |
+| Ubicación | Responsabilidad |
+| --- | --- |
+| `apps/web` | React, TypeScript, Vite y Tailwind CSS. Contiene las páginas, los textos en español e inglés y los recursos de marca. |
+| `apps/api` | Express y TypeScript. Valida y registra consultas. Contiene el repositorio PostgreSQL y las migraciones SQL. |
+| `packages/shared` | Esquemas Zod, tipos y constantes del contrato entre navegador y API. |
+| `infra/nginx.conf` | Sirve la aplicación y dirige `/api/` al backend en el mismo origen. |
 
-El código React y los CSS originales se recuperaron del mapa de código fuente publicado. También se incluyen los componentes compartidos, el contenido en español e inglés, las imágenes, las fuentes y el favicon. La carpeta `publicacion/` conserva el JavaScript servido por Emergent y su mapa.
+## Ejecutar con Docker
 
-## Ver la copia local
-
-Desde la carpeta `Aethelyn-Software`, ejecuta lo siguiente y visita [http://localhost:8000](http://localhost:8000).
+Con Docker y el complemento Compose, ejecuta desde la raíz:
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1 --directory dist
+docker compose up --build --detach --wait
 ```
 
-En Windows, puedes usar `py` en lugar de `python`. La carpeta `dist/` incluye el frontend compilado y una entrada para cada ruta.
+Abre [el sitio local](http://127.0.0.1:8080). Compose levanta PostgreSQL, aplica las migraciones y comprueba que la API pueda consultar la base antes de iniciar la web. `docker compose down` detiene los servicios y conserva el volumen de datos. `WEB_PORT` y `DB_PORT` permiten cambiar los puertos locales.
 
-## Editar el frontend
+## Desarrollo con recarga automática
 
-Usa Node.js 22.12 o posterior y ejecuta lo siguiente.
+Usa Node.js 22.12 o posterior, npm y Docker para PostgreSQL. Copia `.env.example` a `.env`. Si cambias las credenciales o el puerto de PostgreSQL, actualiza también `DATABASE_URL`.
 
 ```sh
 npm ci
+docker compose up -d --wait db
+npm run db:migrate
+```
+
+Ejecuta en terminales separadas:
+
+```sh
+npm run dev:api
 npm run dev
 ```
 
-La configuración de Vite y el manifiesto npm se reconstruyeron para esta copia. Vite usa los CSS extraídos del compilado en `estilos-compilados/`. Las fuentes CSS previas a Tailwind se conservan en `src/App.css` y `src/index.css`; para que un cambio de estilo surta efecto de inmediato en esta copia, edita los archivos en `estilos-compilados/`. Usa `npm run build` para generar una nueva distribución y configura el servidor de destino para que las rutas de la aplicación devuelvan `index.html`.
+Vite sirve el frontend en [localhost:5173](http://localhost:5173) y reenvía `/api` al puerto de la API. Reinicia los procesos de desarrollo cuando cambies el esquema compartido para que ambos consuman la versión recién compilada.
 
-El backend y la base de datos quedan fuera del ZIP porque la vista previa solo distribuye el frontend. El formulario de contacto requiere un servidor compatible con `POST /api/inquiries`. Para conectarlo, copia `.env.example` a `.env.local`, establece `REACT_APP_BACKEND_URL` y vuelve a compilar.
+## API
+
+| Método y ruta | Comportamiento |
+| --- | --- |
+| `GET /api/health` | Comprueba que el proceso HTTP responde. |
+| `GET /api/ready` | Devuelve `200` si puede consultar la tabla de consultas y `503` si la base o el esquema no están disponibles. |
+| `POST /api/inquiries` | Acepta JSON con `name`, `email` y `message`. `company`, `service` y `budget` son opcionales. Devuelve `201` con el identificador de una consulta registrada. |
+
+La API limita el formulario a diez intentos por dirección IP cada quince minutos por instancia. El sitio confirma el registro en pantalla. El contrato conserva el campo `confirmation_sent` con valor `false` porque esta implementación guarda la consulta sin enviar correo.
+
+Las consultas se revisan desde una conexión autorizada a PostgreSQL. Para revisar la actividad reciente en el entorno local:
+
+```sh
+docker compose exec db psql -U aethelyn -d aethelyn \
+  -c 'SELECT id, created_at, service FROM inquiries ORDER BY created_at DESC LIMIT 20;'
+```
+
+## Verificación y despliegue
+
+```sh
+npm run typecheck
+npm test
+npm run build
+docker compose config --quiet
+```
+
+La compilación web queda en `apps/web/dist`. El Dockerfile produce dos imágenes con los destinos `web` y `api`. En un despliegue, inyecta `DATABASE_URL` mediante el gestor de secretos, ejecuta `node apps/api/dist/db/migrate.js` con credenciales de migración y espera a que `/api/ready` responda antes de habilitar tráfico. La cuenta de la API requiere `SELECT` e `INSERT` en `inquiries`. Configura TLS en el punto de entrada y mantén PostgreSQL y la API en la red privada.
+
+La configuración de Nginx incluida se dirige a `api:3000` en la red de Compose y pasa una sola dirección de cliente a Express. Si usas otro ingreso, adapta el proxy y `TRUST_PROXY_HOPS` a la topología real. Con varias réplicas, aplica el límite compartido en el ingreso si necesitas mantener el mismo máximo por IP.
+
+La copia recuperada queda en el primer commit como referencia. Los compilados se regeneran durante la construcción y están excluidos del árbol de trabajo versionado.
