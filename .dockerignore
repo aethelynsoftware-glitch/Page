@@ -14,3 +14,13 @@
 **/coverage
 **/.env
 **/.env.*
+**/.netrc
+**/.npmrc
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.keystore
+**/*.jks
+**/credentials.json
+**/service-account*.json

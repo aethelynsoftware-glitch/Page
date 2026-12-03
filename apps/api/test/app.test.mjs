@@ -53,10 +53,31 @@ test("rejects malformed, oversized and unsupported requests before storage", asy
     const { post, saved } = await startTestApp(t);
     assert.equal((await post(JSON.stringify({ ...inquiry, email: "invalid" }))).status, 400);
     assert.equal((await post(JSON.stringify({ ...inquiry, name: "Ana\0" }))).status, 400);
+    assert.equal((await post(JSON.stringify({ ...inquiry, unexpected: true }))).status, 400);
     assert.equal((await post("{")).status, 400);
     assert.equal((await post("x", "text/plain")).status, 415);
     assert.equal((await post(JSON.stringify({ ...inquiry, message: "a".repeat(35_000) }))).status, 413);
     assert.equal(saved.length, 0);
+});
+
+test("sets API security headers and keeps browser requests same-origin", async (t) => {
+    const { baseUrl } = await startTestApp(t);
+    const health = await fetch(baseUrl + "/api/health");
+    assert.equal(health.status, 200);
+    assert.equal(health.headers.get("cache-control"), "no-store");
+    assert.equal(health.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(health.headers.get("x-powered-by"), null);
+
+    const preflight = await fetch(baseUrl + INQUIRIES_PATH, {
+        method: "OPTIONS",
+        headers: {
+            Origin: "https://different.example",
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    });
+    assert.equal(preflight.headers.get("access-control-allow-origin"), null);
+    assert.equal(preflight.headers.get("access-control-allow-credentials"), null);
 });
 
 test("enforces the contact submission limit", async (t) => {

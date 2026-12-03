@@ -1,4 +1,5 @@
 import { once } from "node:events";
+import { createServer } from "node:http";
 import { createApp } from "./app.js";
 import { postgresCaseStudies } from "./caseStudies/repository.js";
 import { readServerConfig } from "./config.js";
@@ -16,8 +17,13 @@ const app = createApp({
     trustProxyHops: config.TRUST_PROXY_HOPS,
 });
 
-const server = app.listen(config.API_PORT, config.API_HOST);
+const server = createServer({
+    headersTimeout: 10_000,
+    requestTimeout: 30_000,
+    connectionsCheckingInterval: 5_000,
+}, app);
 try {
+    server.listen(config.API_PORT, config.API_HOST);
     await once(server, "listening");
 } catch (error) {
     await pool.end();
