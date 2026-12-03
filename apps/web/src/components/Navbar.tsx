@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, MessageCircle, Phone, X } from "lucide-react";
 import Logo from "@/components/Logo";
+import { useMotionPreference } from "@/components/motion";
 import { LANGUAGES, useLang } from "@/context/LanguageContext";
 
 import { SITE_LINKS } from "@/config/navigation";
@@ -10,6 +11,7 @@ import { CONTACT_PHONE, CONTACT_TEL, whatsappLink } from "@/config/contact";
 
 function LangToggle() {
     const { lang, setLang, t } = useLang();
+    const reduced = useMotionPreference();
     return (
         <div
             className="flex items-center rounded-full border border-line bg-white p-0.5"
@@ -30,7 +32,7 @@ function LangToggle() {
                 >
                     {lang === l && (
                         <motion.span
-                            layoutId="lang-pill"
+                            layoutId={reduced ? undefined : "lang-pill"}
                             className="absolute inset-0 rounded-full bg-cobalt"
                             transition={{ type: "spring", stiffness: 400, damping: 32 }}
                         />
@@ -44,6 +46,7 @@ function LangToggle() {
 
 export default function Navbar() {
     const { lang, t } = useLang();
+    const reduced = useMotionPreference();
     const [open, setOpen] = useState(false);
     const location = useLocation();
 
@@ -70,9 +73,7 @@ export default function Navbar() {
                             data-testid={`nav-${l.key}-link`}
                             className="link-slide text-sm font-medium"
                         >
-                            {({ isActive }) => (
-                                <span data-active={isActive ? "true" : "false"}>{t.nav[l.key]}</span>
-                            )}
+                            {t.nav[l.key]}
                         </NavLink>
                     ))}
                 </nav>
@@ -121,11 +122,11 @@ export default function Navbar() {
             <AnimatePresence>
                 {open && (
                     <motion.nav
-                        initial={{ opacity: 0, y: -8 }}
+                        initial={reduced ? false : { opacity: 0, y: -8 }}
                         animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -8 }}
-                        transition={{ duration: 0.2 }}
-                        className="border-t border-line bg-paper px-5 pb-8 pt-4 lg:hidden"
+                        exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                        transition={{ duration: reduced ? 0 : 0.18 }}
+                        className="max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line bg-paper px-5 pb-8 pt-4 lg:hidden"
                         data-testid="mobile-menu"
                     >
                         <ul className="flex flex-col gap-1">

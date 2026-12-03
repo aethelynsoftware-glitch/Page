@@ -1,30 +1,24 @@
-import homeHeroImage from "@/assets/images/home-hero.webp";
+import dashboardImage from "@/assets/images/dashboard.webp";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
     ArrowRight,
     ArrowUpRight,
     Check,
-    Clock,
     Globe,
     Store,
     Workflow,
 } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
-import { MaskedLines, Page, Parallax, Reveal } from "@/components/motion";
+import { MaskedLines, Page, Parallax, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { SectionHead, usePageMeta } from "@/components/bits";
-import Marquee from "@/components/Marquee";
 import CtaBanner from "@/components/CtaBanner";
 import type { translations } from "@/data/translations";
 
 const ICONS = { globe: Globe, store: Store, workflow: Workflow };
-
-
-const fade = (delay: number) => ({
-    initial: { opacity: 0, y: 14 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] as const, delay },
-});
+const MASCOTS = [
+    { name: "Bit", image: "/brand/mascot-bit.webp", width: 586 },
+    { name: "Byte", image: "/brand/mascot-byte.webp", width: 591 },
+] as const;
 
 interface ServiceCardProps {
     svc: (typeof translations)[keyof typeof translations]["services"]["items"][number];
@@ -38,10 +32,10 @@ function ServiceCard({ svc, className = "", dark = false }: ServiceCardProps) {
         <Link
             to="/services"
             data-testid={`service-card-${svc.id}`}
-            className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-8 transition-all duration-300 hover:-translate-y-1 lg:p-10 ${
+            className={`interactive-card group relative flex flex-col justify-between overflow-hidden rounded-2xl border p-6 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-cobalt sm:p-8 lg:p-9 ${
                 dark
-                    ? "border-ink bg-ink text-white hover:border-blue-400"
-                    : "border-slate-200/90 bg-white hover:border-blue-400"
+                    ? "border-ink bg-ink text-white"
+                    : "border-slate-200/90 bg-white"
             } ${className}`}
         >
             <div>
@@ -66,7 +60,7 @@ function ServiceCard({ svc, className = "", dark = false }: ServiceCardProps) {
                 ))}
             </ul>
             <ArrowUpRight
-                className={`absolute right-6 top-6 h-5 w-5 opacity-0 transition-all duration-300 group-hover:opacity-100 ${
+                className={`absolute right-6 top-6 h-5 w-5 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100 motion-safe:md:opacity-75 ${
                     dark ? "text-blue-300" : "text-cobalt"
                 }`}
                 aria-hidden="true"
@@ -76,7 +70,7 @@ function ServiceCard({ svc, className = "", dark = false }: ServiceCardProps) {
 }
 
 export default function Home() {
-    const { t } = useLang();
+    const { lang, t } = useLang();
     usePageMeta(t.meta.home);
     const h = t.home;
 
@@ -88,31 +82,19 @@ export default function Home() {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(37,99,235,0.07),transparent_55%)]"
                 />
-                <div className="relative mx-auto grid max-w-7xl gap-12 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-10 lg:pb-24 lg:pt-16">
+                <div className="relative mx-auto grid max-w-7xl gap-9 px-5 pb-16 pt-12 sm:px-8 lg:grid-cols-12 lg:items-center lg:gap-10 lg:px-10 lg:pb-24 lg:pt-16">
                     <div className="lg:col-span-7">
-                        <motion.p {...fade(0)} className="eyebrow">
-                            {h.eyebrow}
-                        </motion.p>
+                        <p className="eyebrow" data-testid="hero-free-consultation-chip">{h.eyebrow}</p>
                         <MaskedLines
                             lines={h.titleLines}
                             as="h1"
                             delay={0.12}
                             className="mt-5 font-display text-4xl font-extrabold leading-[1.06] tracking-tight text-ink sm:text-5xl lg:text-6xl xl:text-7xl"
                         />
-                        <motion.p {...fade(0.6)} className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">
+                        <p className="mt-6 max-w-xl text-lg leading-relaxed text-slate-600 sm:text-xl">
                             {h.lead}
-                        </motion.p>
-                        <motion.div {...fade(0.72)} className="mt-7 flex flex-wrap items-center gap-2.5">
-                            {h.chips.map((chip) => (
-                                <span
-                                    key={chip}
-                                    className="rounded-full border border-line bg-white px-3.5 py-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-600"
-                                >
-                                    {chip}
-                                </span>
-                            ))}
-                        </motion.div>
-                        <motion.div {...fade(0.84)} className="mt-9 flex flex-col gap-3.5 sm:flex-row">
+                        </p>
+                        <div className="mt-8 flex flex-col gap-3.5 sm:flex-row">
                             <Link to="/contact" data-testid="hero-cta-primary" className="btn-primary">
                                 {h.ctaPrimary}
                                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -120,40 +102,38 @@ export default function Home() {
                             <Link to="/services" data-testid="hero-cta-secondary" className="btn-secondary">
                                 {h.ctaSecondary}
                             </Link>
-                        </motion.div>
+                        </div>
                     </div>
 
-                    <div className="lg:col-span-5">
-                        <Parallax range={44} className="relative">
-                            <div className="frame-notch overflow-hidden rounded-3xl border border-slate-200/90 shadow-[0_20px_40px_-15px_rgba(15,23,42,0.06),0_0_1px_1px_rgba(15,23,42,0.05)]">
-                                <img
-                                    src={homeHeroImage}
-                                    alt={h.heroCardTitle}
-                                    className="h-[380px] w-full object-cover sm:h-[460px] lg:h-[540px]"
-                                />
+                    <Parallax range={20} className="min-w-0 sm:mx-auto sm:w-full sm:max-w-2xl lg:col-span-5">
+                        <div className="brand-stage relative overflow-hidden rounded-[1.75rem] px-5 pb-6 pt-7 text-white sm:px-8 sm:pb-8 sm:pt-9" data-testid="hero-card">
+                            <div
+                                className="relative mx-auto grid max-w-md grid-cols-2 gap-3 sm:gap-6"
+                                role="group"
+                                aria-label={lang === "es" ? "Mascotas de Aethelyn" : "Aethelyn mascots"}
+                            >
+                                {MASCOTS.map((mascot) => (
+                                    <figure key={mascot.name} className="flex min-w-0 flex-col items-center">
+                                        <img
+                                            src={mascot.image}
+                                            alt=""
+                                            width={mascot.width}
+                                            height={710}
+                                            decoding="async"
+                                            className="brand-stage-mascot h-auto w-full max-w-[11rem]"
+                                        />
+                                        <figcaption className="mt-3 font-mono text-xs font-semibold uppercase tracking-[0.2em] text-blue-100">
+                                            {mascot.name}
+                                        </figcaption>
+                                    </figure>
+                                ))}
                             </div>
-                            <motion.span
-                                initial={{ opacity: 0, y: 10 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 1, duration: 0.5 }}
-                                className="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full bg-ink/90 px-4 py-2 text-xs font-medium text-white backdrop-blur"
-                                data-testid="hero-free-consultation-chip"
-                            >
-                                <Clock className="h-3.5 w-3.5 text-blue-300" aria-hidden="true" />
-                                {h.heroChip}
-                            </motion.span>
-                            <motion.div
-                                initial={{ opacity: 0, y: 16 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ delay: 1.1, duration: 0.55 }}
-                                className="soft-card absolute bottom-5 left-5 right-5 rounded-2xl p-5 sm:right-auto sm:max-w-xs"
-                                data-testid="hero-card"
-                            >
-                                <p className="font-display text-base font-semibold text-ink">{h.heroCardTitle}</p>
-                                <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{h.heroCardSub}</p>
-                            </motion.div>
-                        </Parallax>
-                    </div>
+                            <div className="relative mt-6 border-t border-white/20 pt-5">
+                                <p className="font-display text-lg font-semibold">{h.heroCardTitle}</p>
+                                <p className="mt-1.5 text-sm leading-relaxed text-blue-100">{h.heroCardSub}</p>
+                            </div>
+                        </div>
+                    </Parallax>
                 </div>
             </section>
 
@@ -169,40 +149,59 @@ export default function Home() {
                 </div>
             </section>
 
-            {/* MARQUEE */}
-            <Marquee items={h.marquee ?? []} />
+            <ul className="flex flex-wrap justify-center gap-x-7 gap-y-3 border-b border-line bg-limestone px-5 py-5" data-testid="editorial-marquee">
+                {h.sectors.map((sector) => (
+                    <li key={sector} className="flex items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.12em] text-slate-700">
+                        <span className="size-1.5 rounded-sm bg-cobalt" aria-hidden="true" />
+                        {sector}
+                    </li>
+                ))}
+            </ul>
 
             {/* SERVICES BENTO */}
             <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28" data-testid="services-bento-section">
                 <Reveal>
                     <SectionHead eyebrow={h.servicesEyebrow} title={h.servicesTitle} lead={h.servicesLead} />
                 </Reveal>
-                <div className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
-                    {t.services.items.map((svc, i) => (
-                        <Reveal
-                            key={svc.id}
-                            delay={i * 0.06}
-                        >
+                <RevealGroup className="mt-12 grid gap-5 md:grid-cols-3 lg:gap-6">
+                    {t.services.items.map((svc) => (
+                        <RevealItem key={svc.id}>
                             <ServiceCard
                                 svc={svc}
                                 className="h-full"
                                 dark={svc.id === "custom"}
                             />
-                        </Reveal>
+                        </RevealItem>
                     ))}
-                </div>
+                </RevealGroup>
             </section>
 
             {/* FEATURED WORK */}
             <section className="border-t border-line bg-limestone/60" data-testid="featured-work-section">
-                <div className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
+                <div className="mx-auto grid max-w-7xl items-center gap-8 px-5 py-20 sm:px-8 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:py-28">
                     <Reveal>
                         <SectionHead eyebrow={h.workEyebrow} title={h.workTitle} lead={h.workLead} />
+                        <Link to="/work" data-testid="home-portfolio-link" className="btn-secondary mt-7">
+                            {h.workCta}
+                            <ArrowRight className="size-4" aria-hidden="true" />
+                        </Link>
                     </Reveal>
-                    <Link to="/work" data-testid="home-portfolio-link" className="btn-secondary mt-7">
-                        {h.workCta}
-                        <ArrowRight className="size-4" aria-hidden="true" />
-                    </Link>
+                    <Reveal delay={0.08}>
+                        <figure>
+                            <img
+                                src={dashboardImage}
+                                alt={lang === "es" ? "Pantalla con gráficos de analítica web" : "Screen showing web analytics charts"}
+                                width={1600}
+                                height={1067}
+                                loading="lazy"
+                                decoding="async"
+                                className="aspect-[16/10] w-full rounded-2xl border border-line object-cover"
+                            />
+                            <figcaption className="mt-3 text-sm text-slate-600">
+                                {lang === "es" ? "Fotografía ilustrativa" : "Illustrative photograph"}
+                            </figcaption>
+                        </figure>
+                    </Reveal>
                 </div>
             </section>
 
@@ -213,10 +212,9 @@ export default function Home() {
                 </Reveal>
                 <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
                     {h.processSteps.map((step, i) => (
-                        <Reveal key={step.n} delay={i * 0.08}>
-                            <div className="group h-full rounded-2xl border border-slate-200/90 bg-white p-7 transition-all duration-300 hover:-translate-y-1 hover:border-blue-400">
-                                <p className="font-mono text-sm font-semibold text-cobalt">{step.n}</p>
-                                <h3 className="mt-4 font-display text-lg font-semibold tracking-tight text-ink">
+                        <Reveal key={step.title} delay={i * 0.08}>
+                            <div className="h-full rounded-2xl border border-slate-200/90 bg-white p-7">
+                                <h3 className="font-display text-lg font-semibold tracking-tight text-ink">
                                     {step.title}
                                 </h3>
                                 <p className="mt-2.5 text-sm leading-relaxed text-slate-600">{step.text}</p>

@@ -1,11 +1,12 @@
 import { Component, Suspense, lazy, useEffect, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence, MotionConfig } from "framer-motion";
+import { AnimatePresence } from "framer-motion";
 import Lenis from "lenis";
 import "@/App.css";
 import { LanguageProvider } from "@/context/LanguageContext";
 import Navbar from "@/components/Navbar";
+import { MotionPreferences, useMotionPreference } from "@/components/motion";
 import Footer from "@/components/Footer";
 import FloatingWhatsApp from "@/components/FloatingWhatsApp";
 import { Toaster } from "sonner";
@@ -66,9 +67,10 @@ function AnimatedRoutes() {
 
 function Shell() {
     const lenisRef = useRef<Lenis | null>(null);
+    const reduced = useMotionPreference();
 
     useEffect(() => {
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        if (reduced) return;
         const lenis = new Lenis({ duration: 1.15, smoothWheel: true });
         lenisRef.current = lenis;
         let rafId: number;
@@ -82,7 +84,7 @@ function Shell() {
             lenis.destroy();
             lenisRef.current = null;
         };
-    }, []);
+    }, [reduced]);
 
     return (
         <div className="grain flex min-h-screen flex-col">
@@ -103,12 +105,12 @@ export default function App() {
     return (
         <ErrorBoundary>
             <LanguageProvider>
-                <MotionConfig reducedMotion="user">
+                <MotionPreferences>
                     <BrowserRouter>
                         <Shell />
                     </BrowserRouter>
-                </MotionConfig>
-                <Toaster position="bottom-left" richColors />
+                </MotionPreferences>
+                <Toaster position="bottom-left" mobileOffset={{ bottom: "5.75rem" }} richColors />
             </LanguageProvider>
         </ErrorBoundary>
     );

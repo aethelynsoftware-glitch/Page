@@ -16,7 +16,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .marquee-hover .animate-marquee {
-        animation: none;
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0s !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0s !important;
     }
 }

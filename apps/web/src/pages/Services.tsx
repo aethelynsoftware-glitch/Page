@@ -2,7 +2,7 @@ import consultingImage from "@/assets/images/consulting.webp";
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { useLang } from "@/context/LanguageContext";
-import { MaskedLines, Page, Reveal } from "@/components/motion";
+import { MaskedLines, Page, Reveal, RevealGroup, RevealItem } from "@/components/motion";
 import { Eyebrow, SectionHead, usePageMeta } from "@/components/bits";
 import CtaBanner from "@/components/CtaBanner";
 
@@ -54,9 +54,9 @@ function RoiCalculator() {
                         </div>
                     ))}
                 </div>
-                <div className="rounded-2xl bg-ink p-7 text-center lg:col-span-2">
+                <div className="rounded-2xl bg-ink px-5 py-7 text-center lg:col-span-2">
                     <p className="font-mono text-xs uppercase tracking-[0.2em] text-slate-400">{c.calcPerYear}</p>
-                    <p className="mt-3 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl" data-testid="roi-result">
+                    <p className="mt-3 break-words font-display text-2xl font-extrabold tabular-nums tracking-tight text-white sm:text-3xl" data-testid="roi-result">
                         {fmt.format(savings)}
                     </p>
                 </div>
@@ -67,7 +67,7 @@ function RoiCalculator() {
 }
 
 export default function Services() {
-    const { t } = useLang();
+    const { lang, t } = useLang();
     usePageMeta(t.meta.services);
     const s = t.services;
 
@@ -106,8 +106,7 @@ export default function Services() {
                                     data-testid={`service-detail-${svc.id}`}
                                 >
                                     <div className="lg:col-span-5">
-                                        <p className="font-mono text-sm font-semibold text-cobalt">{svc.num}</p>
-                                        <h3 className="mt-3 font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
+                                        <h3 className="font-display text-2xl font-bold tracking-tight text-ink sm:text-3xl">
                                             {svc.title}
                                         </h3>
                                         <p className="mt-4 leading-relaxed text-slate-600">{svc.text}</p>
@@ -136,9 +135,9 @@ export default function Services() {
                     <Reveal>
                         <SectionHead eyebrow={s.stackEyebrow} title={s.stackTitle} />
                     </Reveal>
-                    <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                        {s.stack.map((group, i) => (
-                            <Reveal key={group.group} delay={i * 0.06}>
+                    <RevealGroup className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                        {s.stack.map((group) => (
+                            <RevealItem key={group.group}>
                                 <div className="h-full rounded-2xl border border-slate-200/90 bg-white p-7">
                                     <h3 className="font-display text-base font-semibold text-ink">{group.group}</h3>
                                     <ul className="mt-4 flex flex-wrap gap-2">
@@ -152,9 +151,9 @@ export default function Services() {
                                         ))}
                                     </ul>
                                 </div>
-                            </Reveal>
+                            </RevealItem>
                         ))}
-                    </div>
+                    </RevealGroup>
                 </div>
             </section>
 
@@ -164,9 +163,20 @@ export default function Services() {
                     <RoiCalculator />
                 </Reveal>
                 <Reveal delay={0.1}>
-                    <div className="mt-10 overflow-hidden rounded-2xl border border-slate-200/90">
-                        <img src={consultingImage} alt={s.detailTitle} loading="lazy" className="h-56 w-full object-cover sm:h-72" />
-                    </div>
+                    <figure className="mt-10">
+                        <img
+                            src={consultingImage}
+                            alt={lang === "es" ? "Personas revisando un proyecto alrededor de una mesa" : "People reviewing a project around a table"}
+                            width={1600}
+                            height={1067}
+                            loading="lazy"
+                            decoding="async"
+                            className="aspect-[16/8] w-full rounded-2xl border border-line object-cover"
+                        />
+                        <figcaption className="mt-3 text-sm text-slate-600">
+                            {lang === "es" ? "Fotografía ilustrativa" : "Illustrative photograph"}
+                        </figcaption>
+                    </figure>
                 </Reveal>
             </section>
 

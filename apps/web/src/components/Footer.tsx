@@ -17,8 +17,8 @@ export default function Footer() {
 
     return (
         <footer className="bg-ink text-slate-300" data-testid="site-footer">
-            <div className="mx-auto grid max-w-7xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-12 lg:px-10 lg:py-20">
-                <div className="lg:col-span-4">
+            <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-5 gap-y-9 px-5 py-14 sm:gap-8 sm:px-8 lg:grid-cols-12 lg:px-10 lg:py-20">
+                <div className="col-span-2 lg:col-span-4">
                     <Logo dark />
                     <p className="mt-5 max-w-sm text-sm leading-relaxed text-slate-400">{t.footer.blurb}</p>
                 </div>
@@ -53,7 +53,7 @@ export default function Footer() {
                     </ul>
                 </div>
 
-                <div className="lg:col-span-3" data-testid="footer-contact">
+                <div className="col-span-2 lg:col-span-3" data-testid="footer-contact">
                     <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">{t.footer.contactTitle}</h3>
                     <ul className="mt-4 space-y-3 text-sm">
                         {channels.map(({ id, label, href, value }) => (
@@ -67,7 +67,7 @@ export default function Footer() {
             </div>
 
             <div className="border-t border-white/10">
-                <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 px-5 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:px-8 lg:px-10">
+                <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-3 py-6 pl-5 pr-24 text-xs text-slate-400 sm:flex-row sm:items-center sm:pl-8 lg:px-10 2xl:pr-10">
                     <p data-testid="footer-copyright">
                         © {year} Aethelyn Software. {t.footer.rights}
                     </p>

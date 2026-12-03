@@ -39,6 +39,9 @@ jobs:
               --write-out '%{content_type}' "http://127.0.0.1:8080/brand/$asset.webp")
             test "$media_type" = image/webp
           done
+          favicon_type=$(curl --fail --silent --show-error --output /dev/null \
+            --write-out '%{content_type}' http://127.0.0.1:8080/brand/favicon.png)
+          test "$favicon_type" = image/png
           curl --fail --silent --show-error http://127.0.0.1:8080/api/inquiries \
             -H 'Content-Type: application/json' \
             --data '{"name":"CI Smoke Test","email":"ci@example.com","message":"Verificación de la persistencia."}'
