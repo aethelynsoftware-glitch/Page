@@ -4,6 +4,7 @@ import express from "express";
 import type { ErrorRequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
+import type { createAdminAuth } from "./admin/auth.js";
 import type { CaseStudyRepository } from "./caseStudies/repository.js";
 import type { InquiryRepository } from "./inquiries/repository.js";
 
@@ -13,6 +14,7 @@ interface AppDependencies {
     checkReadiness(): Promise<void>;
     trustProxyHops?: number;
     corsOrigin?: string;
+    adminAuth?: ReturnType<typeof createAdminAuth>;
 }
 
 const handleError: ErrorRequestHandler = (error: unknown, _request, response, next) => {
@@ -42,11 +44,11 @@ const handleError: ErrorRequestHandler = (error: unknown, _request, response, ne
     response.status(500).json({ error: "internal_error" });
 };
 
-export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0, corsOrigin }: AppDependencies) {
+export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHops = 0, corsOrigin, adminAuth }: AppDependencies) {
     const app = express();
     app.disable("x-powered-by");
     app.set("trust proxy", trustProxyHops || false);
-    app.use(helmet());
+    app.use(helmet({ xFrameOptions: { action: "deny" } }));
     app.use("/api", (request, response, next) => {
         response.set("Cache-Control", "no-store");
         if (corsOrigin) {
@@ -63,6 +65,8 @@ export function createApp({ inquiries, caseStudies, checkReadiness, trustProxyHo
         }
         next();
     });
+
+    if (adminAuth) app.use("/api/auth", adminAuth.router);
 
     app.get("/api/health", (_request, response) => {
         response.json({ status: "ok" });
