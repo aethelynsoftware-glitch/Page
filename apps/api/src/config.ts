@@ -4,9 +4,12 @@ const databaseConfig = z.object({
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
 });
 
+const nodeEnvironment = z.enum(["development", "test", "production"]).default("development");
+const port = z.coerce.number().int().min(1).max(65535);
 const serverConfig = databaseConfig.extend({
-    API_HOST: z.string().min(1).default("127.0.0.1"),
-    API_PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+    API_HOST: z.string().trim().min(1).optional(),
+    API_PORT: port.default(3000),
+    PORT: port.optional(),
     TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(0),
 });
 
@@ -15,5 +18,15 @@ export function readDatabaseConfig(env: NodeJS.ProcessEnv) {
 }
 
 export function readServerConfig(env: NodeJS.ProcessEnv) {
-    return serverConfig.parse(env);
+    const production = nodeEnvironment.parse(env.NODE_ENV) === "production";
+    const { API_HOST, API_PORT, PORT, ...config } = serverConfig.parse({
+        ...env,
+        PORT: production ? env.PORT : undefined,
+    });
+
+    return {
+        ...config,
+        API_HOST: API_HOST ?? (production ? "0.0.0.0" : "127.0.0.1"),
+        API_PORT: PORT ?? API_PORT,
+    };
 }

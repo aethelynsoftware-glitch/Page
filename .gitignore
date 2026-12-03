@@ -32,4 +32,5 @@ backups/
 .aws/
 .codex/
 .vscode/
+.vercel/
 .idea/
