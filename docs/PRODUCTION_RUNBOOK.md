@@ -26,6 +26,26 @@ flowchart LR
 
 Vercel sirve el frontend desde `apps/web/dist`, mantiene la navegación SPA y reenvía `/api` a Fly.io. El frontend usa rutas relativas. La API conserva `GET /api/health`, `GET /api/ready`, `GET /api/case-studies` y `POST /api/inquiries`. Las consultas se guardan en Neon PostgreSQL. El contrato devuelve `confirmation_sent: false`.
 
+## Lanzamiento del panel del 3 de diciembre de 2026
+
+El [PR #4](https://github.com/aethelynsoftware-glitch/Page/pull/4) se fusionó con el commit `e0105e5cf795c67acfd4647e1e28a88a4727a346`. El [CI de main](https://github.com/aethelynsoftware-glitch/Page/actions/runs/47208071736) y [Deploy API](https://github.com/aethelynsoftware-glitch/Page/actions/runs/47208364748) finalizaron correctamente. Fly ejecutó el release command que aplica las migraciones pendientes, incluida `003_admin_auth.sql`.
+
+| Verificación en producción | Resultado |
+| --- | --- |
+| [Fly.io health](https://page-eeev-g.fly.dev/api/health) | HTTP 200 |
+| [Fly.io ready](https://page-eeev-g.fly.dev/api/ready) | HTTP 200 |
+| [API administrativa en Fly.io](https://page-eeev-g.fly.dev/api/admin/stats) sin sesión | HTTP 401 |
+| [API administrativa a través de Vercel](https://aethelyn-software.vercel.app/api/admin/stats) sin sesión | HTTP 401 |
+| [Inicio de sesión en Vercel](https://aethelyn-software.vercel.app/admin/login) | HTTP 404 en la última comprobación. Publicación del frontend pendiente de confirmar. |
+
+El contenedor arranca la API y el alta administrativa queda a cargo del operador. Usa la imagen publicada y los secretos ya cargados en Fly.io.
+
+```bash
+fly ssh console -a page-eeev-g -u node -C 'node /app/apps/api/dist/admin/seed.js'
+```
+
+La ejecución de la semilla queda pendiente de confirmación. Una vez publicada la versión de Vercel, comprueba `/admin/login`, la cabecera `X-Robots-Tag` y el acceso con la cuenta inicializada.
+
 ## Configuración
 
 | Variable | Dónde se usa | Requisito |
