@@ -5,7 +5,7 @@ import { test } from "node:test";
 import {
     CASE_STUDIES_PATH, INQUIRIES_PATH, caseStudiesResponseSchema, inquiryResponseSchema,
 } from "@aethelyn/shared";
-import { createApp } from "../dist/app.js";
+import { createApp } from "../dist/createApp.js";
 
 async function startTestApp(t, dependencies = {}) {
     const saved = [];

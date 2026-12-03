@@ -33,3 +33,4 @@ backups/
 .codex/
 .vscode/
 .idea/
+.vercel/

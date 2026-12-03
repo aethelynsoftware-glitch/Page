@@ -1,20 +1,7 @@
 import { once } from "node:events";
-import { createApp } from "./app.js";
-import { postgresCaseStudies } from "./caseStudies/repository.js";
-import { readServerConfig } from "./config.js";
-import { createPool } from "./db/pool.js";
-import { postgresInquiries } from "./inquiries/repository.js";
+import { createApplication } from "./application.js";
 
-const config = readServerConfig(process.env);
-const pool = createPool(config.DATABASE_URL);
-const app = createApp({
-    inquiries: postgresInquiries(pool),
-    caseStudies: postgresCaseStudies(pool),
-    async checkReadiness() {
-        await pool.query("SELECT EXISTS (SELECT 1 FROM inquiries), EXISTS (SELECT 1 FROM case_studies)");
-    },
-    trustProxyHops: config.TRUST_PROXY_HOPS,
-});
+const { app, config, pool } = createApplication();
 
 const server = app.listen(config.API_PORT, config.API_HOST);
 try {
