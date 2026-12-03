@@ -14,7 +14,10 @@ export const INQUIRY_LIMITS = {
     message: 4000,
 } as const;
 
-const text = () => z.string().trim().regex(/^[^\x00]*$/, "Text contains a null character");
+const text = () => z.string().trim().refine(
+    (value) => !value.includes("\0"),
+    "Text contains a null character",
+);
 
 export const inquirySchema = z.strictObject({
     name: text().min(2).max(INQUIRY_LIMITS.name),
